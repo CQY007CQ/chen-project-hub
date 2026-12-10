@@ -1,0 +1,9 @@
+{
+  "name": "super-schedule",
+  "category": "web-app",
+  "summary": "纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装",
+  "result": "18 条静态断言与 16 项浏览器冒烟全过，18 门示例课程、12 节次、9 套配色",
+  "entry": "src/index.html",
+  "test": "node tests/test.js",
+  "updated": "2026-12-11"
+}

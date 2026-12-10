@@ -1,0 +1,559 @@
+:root{
+  --rh:76px;
+  --ink:#1d2129;
+  --sub:#8a9099;
+  --line:#eceef1;
+  --blue:#3a7afe;
+  --bg:#fff;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+
+:root.compact{--rh:62px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior-x:none;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  background:#e9edf3;color:var(--ink);
+  display:flex;justify-content:center;
+  overscroll-behavior:none;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+.hidden{display:none !important}
+
+.phone{width:100%;max-width:430px;height:100dvh;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 40px rgba(30,40,60,.13)}
+.app{height:100%;display:flex;flex-direction:column;position:relative;z-index:1}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:14px 16px 12px;border-bottom:1px solid var(--line);
+  background:#fff;position:relative;z-index:5;
+}
+.icon-btn{
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;color:#2b3038;flex:0 0 auto;
+}
+.icon-btn:active{background:#f1f3f6}
+.icon-btn svg{width:23px;height:23px}
+.title-wrap{text-align:left;margin-right:auto;padding:0 2px;line-height:1.15}
+.title-line{font-size:22px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+.caret{
+  display:inline-block;width:0;height:0;margin-left:5px;margin-bottom:2px;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid #444;vertical-align:middle;
+}
+.subtitle{font-size:11px;color:#9aa0a8;margin-top:4px;font-weight:500}
+.top-actions{display:flex;align-items:center;gap:6px}
+.add-btn{background:#121418;color:#fff;border-radius:10px;font-size:25px;font-weight:300;line-height:1;width:36px;height:36px;padding-bottom:3px}
+.add-btn:active{background:#333840}
+
+/* ---------- 主体 ---------- */
+.main{flex:1;min-height:0;position:relative}
+.view{height:100%;display:flex;flex-direction:column;min-height:0}
+
+/* 周课表日期条 */
+.datebar{
+  flex:0 0 auto;display:grid;grid-template-columns:46px repeat(7,1fr);
+  align-items:end;padding:8px 0 10px;border-bottom:1px solid var(--line);background:#fff;
+}
+.month-tag{font-size:10px;color:#9aa0a8;text-align:center;line-height:1.25;padding-bottom:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.day-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.day-name{font-size:11px;color:#6b7280}
+.day-num{
+  width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#22262c;
+}
+.day-head.selected .day-num{background:#17191d;color:#fff;font-weight:600}
+.day-head.today .day-num{background:#17191d;color:#fff;font-weight:600}
+
+/* 周课表网格 */
+.grid-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-x:none}
+.grid{display:grid;grid-template-columns:46px repeat(7,1fr);position:relative;min-height:calc(12 * var(--rh))}
+.time-col{padding-top:0}
+.time-slot{height:var(--rh);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;color:#9aa0a8}
+.time-slot .pn{font-size:12px;line-height:1.25}
+.time-slot .tm{font-size:9px;line-height:1.3;transform:scale(.92);white-space:nowrap}
+.day-col{position:relative;border-left:1px solid #f4f5f7}
+.cell{height:var(--rh);border-bottom:1px dashed #eceef1}
+.grid-empty{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100dvh - 260px);padding:40px 20px;text-align:center;color:#b0b5bc;gap:8px;
+}
+.empty-icon{font-size:48px;margin-bottom:6px}
+.empty-title{font-size:16px;color:#4b525c;font-weight:600}
+.empty-sub{font-size:12px;line-height:1.6}
+.empty-btn{display:inline-block;margin-top:12px;background:#1f68f5;color:#fff;border-radius:10px;padding:11px 22px;font-size:13px;font-weight:600;cursor:pointer}
+.empty-btn:active{background:#1559d8}
+
+.course-card{
+  contain:layout style paint;
+  position:absolute;left:1px;right:1px;border-radius:7px;overflow:hidden;
+  background:var(--bg);
+  color:var(--c);
+  padding:13px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;cursor:pointer;
+  box-shadow:inset 0 3px 0 var(--line);
+  transition:transform .12s ease,filter .12s ease;
+}
+.course-card:active{transform:scale(.97);filter:brightness(.97)}
+.course-card.inactive{
+  background:var(--bg);
+  color:var(--c);box-shadow:inset 0 3px 0 var(--line);padding-top:20px
+}
+.card-badge{
+  position:absolute;left:4px;top:4px;padding:1px 5px;border-radius:4px;
+  background:rgba(255,255,255,.72);font-size:9px;color:#a0a5ac;line-height:1.35;
+}
+.card-name{
+  font-size:11.5px;line-height:1.34;font-weight:500;max-height:100%;overflow:hidden;
+  word-break:normal;overflow-wrap:break-word;letter-spacing:-.2px;
+}
+.card-name .rc{font-size:10px;letter-spacing:-.1px;white-space:nowrap}
+.card-name .at{margin:0 -1px}
+
+/* 日课表 */
+#dayView{background:linear-gradient(180deg,#a9bde9 0,#b8c9ee 76px,#f7f8fa 76px)}
+.day-scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 30px;background:#fff}
+.day-row{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-bottom:16px;align-items:stretch}
+.day-time{display:flex;flex-direction:column;align-items:flex-end;padding:14px 0 6px;font-size:10px;color:#a6abb2;text-align:right}
+.day-time .dash{width:2px;flex:1;min-height:10px;background:#e2e5e9;margin:5px 4px 5px auto;border-radius:2px}
+.day-card{
+  contain:layout style paint;
+  position:relative;border-radius:14px;background:#fff;color:#2b3038;
+  padding:15px 16px;min-height:110px;box-shadow:0 2px 12px rgba(40,50,70,.07);
+  cursor:pointer;display:flex;flex-direction:column;gap:7px;
+}
+.day-card.inactive{background:#f4f5f7;color:#a1a6ad;box-shadow:0 1px 6px rgba(40,50,70,.04)}
+.day-card:active{filter:brightness(.98)}
+.dc-name{font-size:17px;font-weight:600;color:#2b3038}
+.day-card.inactive .dc-name{color:#9ba0a7}
+.day-empty{text-align:center;color:#b0b5bc;font-size:13px;padding:70px 20px}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{
+  flex:0 0 auto;height:58px;display:flex;align-items:center;justify-content:space-around;
+  border-top:1px solid var(--line);background:#fff;position:relative;z-index:4;
+  padding-bottom:var(--safe-bottom);
+}
+.tab{width:64px;height:100%;display:flex;align-items:center;justify-content:center;color:#a9aeb6;position:relative}
+.tab:active{color:#555}
+.tab svg{width:25px;height:25px}
+.tab.active{color:#1d2129}
+.tab.active::after{content:'';position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:#1d2129}
+
+/* ---------- 设置页 ---------- */
+.settings{height:100%;overflow-y:auto;padding:14px 14px 30px;background:#f7f8fa}
+.setting-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(30,40,60,.04)}
+.install-card{background:linear-gradient(135deg,#eef4ff,#fff);border:1px solid #dce8ff}
+.install-head{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.install-icon{width:54px;height:54px;border-radius:13px;flex:none;box-shadow:0 4px 12px rgba(60,110,220,.22)}
+.install-info{flex:1;min-width:0}
+.install-info .setting-card-title{margin-bottom:4px}
+.install-desc{font-size:12px;color:#8b9199;line-height:1.5;margin:0}
+.install-card .primary-btn{width:100%}
+.primary-btn:disabled{background:#c9d3e4;cursor:default}
+.setting-card-title{font-size:15px;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.count{font-size:11px;color:#9aa0a8;font-weight:500}
+.desc,.hint{font-size:12px;color:#9aa0a8;line-height:1.6;margin:0 0 12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12px;color:#7c828b}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid #e5e8ec;border-radius:9px;padding:10px 11px;background:#fafbfc;
+  font-size:14px;color:#242830;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#8fb4ff;background:#fff}
+.primary-btn{
+  display:block;width:100%;background:#1f68f5;color:#fff;border-radius:10px;padding:12px;
+  font-size:14px;font-weight:600;margin-top:4px;text-align:center;cursor:pointer;
+}
+.primary-btn:active{background:#1559d8}
+label.primary-btn{line-height:1.45}
+/* 透明文件输入铺满按钮：点击直接落在 input 上，由浏览器原生打开选择器。
+   不用 label[for] 转发，也不用屏幕外的隐藏 input（部分安卓 PWA 会失效）。 */
+.file-btn{position:relative;overflow:hidden}
+.file-input{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  opacity:0;margin:0;padding:0;border:0;cursor:pointer;font-size:0;
+}
+.ghost-btn{border:1px solid #e3e6ea;border-radius:9px;padding:10px 12px;background:#fff;font-size:13px;color:#4b525c;flex:1}
+.ghost-btn:active{background:#f5f6f8}
+.ghost-btn.danger{color:#e05a5a;border-color:#f4d7d7}
+.btn-row{display:flex;gap:9px;margin-top:10px}
+.text-import{margin-top:12px;border-top:1px solid #f0f1f3;padding-top:12px}
+.text-import summary{font-size:12px;color:#4779d8;cursor:pointer;outline:none}
+.text-import textarea{margin-top:10px;resize:vertical;line-height:1.5}
+.preview-list{max-height:330px;overflow-y:auto;margin:8px 0 14px}
+.preview-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border:1px solid #eef0f3;border-radius:10px;margin-bottom:8px;background:#fafbfc}
+.preview-row input{width:100%;border:1px solid #e5e8ec;border-radius:6px;padding:6px 7px;font-size:12px;background:#fff;min-width:0}
+.preview-row .pv-head{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:#9aa0a8}
+.pv-conflict{margin-left:auto;margin-right:8px;padding:1px 6px;border-radius:5px;background:#ffe9e6;color:#d75a4a;font-weight:600}
+.preview-row .pv-raw{grid-column:1/-1;border-top:1px dashed #e3e6ea;padding-top:6px;margin-top:2px}
+.preview-row .pv-raw summary{cursor:pointer;font-size:11px;color:#8a91a0;outline:none}
+.preview-row .pv-raw div{margin-top:6px;padding:7px 8px;border-radius:6px;background:#f2f4f7;color:#6b7280;font-size:10.5px;line-height:1.55;word-break:break-all;max-height:110px;overflow-y:auto}
+.manage-list{display:flex;flex-direction:column;gap:8px}
+.manage-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #eef0f3;border-radius:9px;background:#fafbfc}
+.manage-swatch{width:10px;height:26px;border-radius:5px;flex:0 0 auto;background:var(--c)}
+.manage-info{flex:1;min-width:0}
+.manage-info b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manage-info span{font-size:11px;color:#9aa0a8}
+.manage-del{font-size:16px;color:#c7ccd2;padding:2px 6px}
+.empty-tip{font-size:12px;color:#b0b5bc;padding:12px 0}
+
+/* ---------- 弹层 ---------- */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(20,24,30,.45);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-backdrop.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:50%;transform:translate(-50%,105%);bottom:0;width:100%;max-width:430px;
+  background:#fff;border-radius:20px 20px 0 0;z-index:60;
+  /* visibility 一起过渡：收起时等位移动画结束才隐藏（保留动画），
+     未打开时彻底不接收触摸——否则样式还没应用完的那一帧会挡住课表上的滑动 */
+  visibility:hidden;
+  transition:transform .26s cubic-bezier(.2,.8,.25,1),visibility 0s linear .26s;
+  padding-bottom:calc(12px + var(--safe-bottom));max-height:84dvh;overflow-y:auto;
+  box-shadow:0 -8px 40px rgba(20,30,50,.15);
+}
+.sheet.show{transform:translate(-50%,0);visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.25,1),visibility 0s}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}
+.sheet-title{font-size:16px;font-weight:700}
+.link-btn{color:#3478f6;font-size:14px;font-weight:500}
+.sheet-foot{text-align:center;font-size:11px;color:#b0b5bc;padding:10px 0 16px}
+.week-sheet .sheet-head{justify-content:center;position:relative}
+.week-sheet .sheet-head .link-btn{position:absolute;right:20px;top:18px}
+.week-sheet .sheet-foot{display:none}
+
+.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 18px 8px}
+.week-cell{
+  height:54px;border-radius:11px;background:#f4f5f7;color:#40464e;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.week-cell:active{background:#e8ebef}
+.week-cell.selected{background:#3a7afe;color:#fff;font-weight:600}
+.week-cell.current:not(.selected){box-shadow:inset 0 0 0 1.5px #7ea8ff;color:#3974e6}
+.week-cell .tag{font-size:9px;margin-left:2px;opacity:.85}
+
+.form-body{padding:0 20px 20px}
+.color-picker{display:flex;gap:9px;flex-wrap:wrap;padding:4px 0}
+.color-dot{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px #e6e8eb inset}
+.color-dot.selected{border-color:#333}
+#addWeekHint{margin-top:2px}
+
+.detail-bar{height:5px;margin:12px 20px 0;border-radius:3px;background:var(--c,#7b62c9)}
+.detail-body{padding:16px 22px 24px}
+/* 详情按钮吸底：小屏或大字体下弹层内容会超过一屏，
+   按钮被挤到滚动区外就点不到，看起来像「点了没反应」 */
+.detail-body .btn-row{position:sticky;bottom:0;background:#fff;padding:10px 0 2px;margin-top:10px;box-shadow:0 -10px 14px #fff}
+.detail-body h2{font-size:21px;margin:2px 0 20px}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f4;font-size:13px}
+.detail-row span{color:#9aa0a8}
+.detail-row b{font-weight:500;text-align:right}
+.detail-status{margin:18px 0 6px}
+.status-pill{padding:7px 13px;border-radius:8px;font-size:12px;font-weight:600;display:inline-block}
+.status-pill.on{background:#efe8ff;color:#7a5bc2}
+.status-pill.off{background:#f1f2f4;color:#9aa0a8}
+
+.setup-body{padding:28px 24px 30px;text-align:center}
+.setup-icon{font-size:42px;margin-bottom:8px}
+.setup-body h2{font-size:20px;margin:0 0 10px}
+.setup-body p{font-size:13px;color:#8b9199;line-height:1.7;margin:0 0 22px}
+.setup-body input{width:100%;border:1px solid #e3e6ea;border-radius:10px;padding:13px;font-size:15px;margin-bottom:16px;text-align:center}
+.setup-body .field{text-align:left;margin-bottom:14px}
+.setup-later{display:block;margin:16px auto 0;color:#9aa0a8;font-size:12px;text-decoration:underline}
+.setup-later:active{color:#4b525c}
+
+.install-body{padding:0 20px 24px}
+.install-hero{display:flex;align-items:center;gap:13px;padding:14px;border-radius:13px;background:linear-gradient(135deg,#eaf2ff,#f8fbff);margin-bottom:16px}
+.install-hero img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 3px 10px rgba(60,110,220,.2)}
+.install-hero b{display:block;font-size:16px;margin-bottom:4px}
+.install-hero span{font-size:11px;color:#8b9199}
+.platform-tabs{display:flex;gap:8px;margin-bottom:12px}
+.ptab{flex:1;padding:9px;border-radius:9px;border:1px solid #e3e6ea;background:#fff;font-size:13px;color:#6b7280}
+.ptab.active{background:#3478f6;border-color:#3478f6;color:#fff;font-weight:600}
+.install-steps{list-style:none;margin:0;padding:0}
+.install-steps li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #f2f3f5;font-size:13px;color:#4b525c;line-height:1.6}
+.install-steps li:last-child{border-bottom:none}
+.step-no{flex:none;width:21px;height:21px;border-radius:50%;background:#eaf2ff;color:#3478f6;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.install-tip{margin:12px 0 0}
+.install-sheet .primary-btn{width:100%;margin-top:12px}
+
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:100;
+  background:rgba(28,32,38,.9);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:80%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.day-head{cursor:pointer;transition:opacity .12s}
+.day-head:active{opacity:.65}
+.sheet-foot{display:flex;align-items:center;justify-content:center;gap:16px}
+.sheet-foot .link-btn{font-size:12px}
+
+@media (max-width:360px){
+  :root{--rh:70px}
+  .title-line{font-size:19px}
+  .card-name{font-size:11px}
+}
+/* ==================== 原版复刻样式 ==================== */
+:root{--red:#e8503c;--page:#f6f7f9;--rh:66px}
+
+/* 顶栏 */
+.topbar{padding:10px 14px 8px;min-height:56px;border-bottom:1px solid #f0f1f3}
+.icon-btn{width:36px;height:36px}
+.icon-btn svg{width:24px;height:24px}
+.title-wrap{line-height:1.2}
+.title-line{font-size:23px;letter-spacing:.2px}
+.subtitle{font-size:11.5px;color:#a3a7ae;margin-top:2px;letter-spacing:.3px}
+.top-actions{gap:2px}
+.add-btn{width:34px;height:34px;border-radius:11px;font-size:23px;background:#15171b;padding-bottom:2px}
+.caret{border-top-color:#2b2f36;margin-left:4px}
+
+/* 顶栏按页面切换 */
+.only-home{display:none !important}
+#app[data-tab="home"] .only-home{display:flex !important}
+#app[data-tab="home"] .only-schedule{display:none !important}
+#app[data-tab="home"] .title-wrap{display:none}
+#app[data-tab="home"] .menu-btn{margin-right:auto}
+#app[data-tab="settings"] .only-schedule{display:none !important}
+#app[data-tab="settings"] .title-wrap .caret,
+#app[data-tab="settings"] .title-wrap .subtitle{display:none}
+#app[data-tab="settings"] .title-line{font-size:19px}
+
+/* 首页 */
+#homeView{background:var(--page)}
+.home-dates{
+  flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:12px 12px 10px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;background:var(--page);
+}
+.home-dates::-webkit-scrollbar{display:none}
+.hd-chip{
+  flex:0 0 auto;width:58px;height:60px;border-radius:15px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  position:relative;color:#a3a7ae;font-size:10.5px;cursor:pointer;
+}
+.hd-chip b{font-size:17px;font-weight:600;color:#2b2f36;line-height:1.15}
+.hd-chip.selected{background:#eceef1;color:#8b9097}
+.hd-chip.selected b{color:#22262c}
+.hd-chip .dot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:transparent}
+.hd-chip.today{background:#1b1d21;border-radius:50%;color:#b9bcc2}
+.hd-chip.today b{color:#fff}
+.hd-chip.today .dot{background:#fff}
+.home-scroll{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
+.home-list{display:flex;flex-direction:column;gap:12px}
+.home-row{display:flex;gap:11px}
+.home-time{
+  flex:0 0 50px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+  padding-top:15px;font-size:11px;color:#a3a7ae;line-height:1.35;
+}
+.home-time .hp{color:#8b8f96}
+.home-card{
+  flex:1;min-width:0;background:#fff;border-radius:14px;padding:15px 17px 16px;
+  min-height:104px;cursor:pointer;
+}
+.home-card:active{background:#fbfbfc}
+.hc-name{font-size:16px;font-weight:600;color:#22262c;line-height:1.4;margin-bottom:9px;word-break:break-word}
+.hc-meta{font-size:12px;color:#a9adb4;line-height:1.55;margin-top:1px}
+.hc-meta span{color:#7d838b}
+.home-empty{text-align:center;color:#b0b5bc;font-size:13px;padding:64px 20px;line-height:1.8}
+
+/* 周课表日期条 */
+.datebar{grid-template-columns:40px repeat(7,1fr);padding:6px 0 8px;border-bottom:1px solid #f0f1f3}
+.month-tag{font-size:12px;color:#8b8f96;line-height:1.2;padding-bottom:7px}
+.day-head{gap:5px}
+.day-name{font-size:13px;color:#6b7078}
+.day-num{
+  width:auto;min-width:30px;height:30px;border-radius:7px;padding:0 6px;
+  font-size:16px;color:#9a9ea6;font-weight:500;
+}
+.day-head.selected .day-num{background:#1b1d21;color:#fff;font-weight:600}
+.day-head.today .day-num{background:#1b1d21;color:#fff;font-weight:600}
+
+/* 周课表网格 */
+.grid{grid-template-columns:40px repeat(7,1fr);grid-auto-rows:var(--rh)}
+.time-slot{padding-top:6px}
+.time-slot .pn{font-size:12.5px;color:#5a5f66}
+.time-slot .tm{font-size:9px;color:#adb1b8;transform:none;letter-spacing:-.2px}
+.day-col{border-left:1px solid #f5f6f8}
+.cell{border-bottom:1px solid #f2f3f5}
+
+/* 周课表课程卡 */
+.course-card{
+  left:1px;right:1px;border-radius:8px;padding:11px 3px 5px;
+  box-shadow:inset 0 4px 0 var(--line);
+  justify-content:flex-start;
+}
+.course-card.inactive{padding-top:20px;box-shadow:inset 0 4px 0 var(--line)}
+.card-name{font-size:12px;line-height:1.4;font-weight:500;letter-spacing:0}
+.card-name .rc{font-size:10px;letter-spacing:0;display:inline}
+/* 课程名按卡片高度截断，地点单独成块固定显示，绝不因名称过长被裁掉 */
+.card-name{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:100%;overflow:hidden}
+.card-name .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;flex:0 1 auto;min-height:0}
+.card-name .cr{flex:none;display:block;margin-top:1px;line-height:1.3}
+.rows-1 .card-name .cn{-webkit-line-clamp:1}
+.rows-2 .card-name .cn{-webkit-line-clamp:4}
+.rows-3 .card-name .cn{-webkit-line-clamp:7}
+.rows-4 .card-name .cn{-webkit-line-clamp:10}
+.rows-5 .card-name .cn,.rows-6 .card-name .cn{-webkit-line-clamp:16}
+.course-card.inactive.rows-2 .card-name .cn{-webkit-line-clamp:3}
+.course-card.inactive.rows-3 .card-name .cn{-webkit-line-clamp:6}
+.course-card.rows-1{padding-top:7px;padding-bottom:4px}
+.card-badge{left:3px;top:3px;background:rgba(255,255,255,.85);font-size:9px}
+/* 同格多门课时，一张卡片内部上下分行，每门课各占一行。
+   一行只有半个格子的高度，字号相应收小，保证课程名和教室号都完整露出 */
+.card-stack{position:absolute;left:1px;right:1px;z-index:2}
+.card-stack .course-card{border-radius:7px;padding:3px 2px 1px}
+/* 上下两行要看起来像「同一格里的两门课」，而不是两节相邻的课 */
+.card-stack .course-card:first-child{border-radius:7px 7px 3px 3px}
+.card-stack .course-card:last-child{border-radius:3px 3px 7px 7px}
+.card-stack .course-card .card-name{font-size:9.5px;line-height:1.25}
+.card-stack .course-card .card-name .cn{-webkit-line-clamp:3}
+.card-stack .course-card .card-name .rc{font-size:8px;line-height:1.1}
+.card-stack .course-card.inactive{padding-top:3px}
+.card-stack .course-card .card-weeks{
+  flex:none;font-size:7px;line-height:1.3;letter-spacing:-.2px;
+  opacity:.7;margin-bottom:1px;
+}
+/* 一行只有 43px 宽，@ 这个装饰符号会额外占掉一行，去掉它名字才排得下 */
+.card-stack .course-card .card-name .at{display:none}
+.card-stack .course-card .card-badge{
+  left:0;right:0;top:1px;transform:none;padding:0;background:none;
+  font-size:7.5px;line-height:1.2;text-align:center;white-space:nowrap;border-radius:0;
+}
+.card-stack .course-card .card-badge{font-size:8px;left:2px;top:2px;padding:0 3px}
+
+/* 日课表 */
+#dayView{background:#fff}
+.day-date{
+  flex:0 0 auto;padding:11px 16px 9px;font-size:14px;color:#33373d;
+  border-bottom:1px solid #f2f3f5;
+}
+.day-scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 46px;background:#fff}
+.day-row{display:grid;grid-template-columns:48px 1fr;gap:11px;margin-bottom:15px}
+.day-time{
+  display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+  padding-top:13px;font-size:11px;color:#a3a7ae;text-align:right;line-height:1.35;
+}
+.day-time .dt-period{font-size:10.5px;color:#b0b4bb}
+.day-time .dash{width:1px;flex:1;min-height:10px;background:#e8eaed;margin:4px 0}
+.day-card{
+  position:relative;border-radius:10px;padding:15px 15px 15px 18px;min-height:100px;
+  background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:9px;
+  overflow:hidden;
+}
+.day-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.day-card.inactive{background:#f4f5f7}
+.day-card.inactive::before{background:#dcdfe3}
+.dc-top{display:flex;align-items:flex-start;gap:10px}
+.dc-name{flex:1;font-size:16px;font-weight:600;color:var(--c);line-height:1.35;word-break:break-word}
+.day-card.inactive .dc-name{color:#a1a6ad}
+.dc-badge{flex:none;font-size:11px;color:#a3a7ae;margin-top:2px}
+.dc-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;font-size:12px;color:#8b9099}
+.dc-bottom .dc-teacher{color:#9aa0a8}
+.day-empty{text-align:center;color:#b0b5bc;font-size:13px;padding:64px 20px}
+
+/* 切回本周 / 切回今天 */
+.back-today{
+  position:absolute;right:14px;bottom:20px;z-index:6;
+  background:var(--red);color:#fff;font-size:13px;font-weight:500;
+  padding:9px 15px;border-radius:19px;box-shadow:0 6px 18px rgba(232,80,60,.28);
+}
+.back-today:active{background:#d64432}
+
+/* 课表设置抽屉 */
+.drawer-mask{
+  position:absolute;inset:0;background:rgba(0,0,0,.26);z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.drawer-mask.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:absolute;left:0;top:0;bottom:0;width:min(72%,302px);background:#fff;z-index:41;
+  transform:translateX(-102%);visibility:hidden;
+  transition:transform .26s cubic-bezier(.2,.8,.25,1),visibility 0s linear .26s;
+  padding:14px 0 24px;overflow-y:auto;
+}
+.drawer.show{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.25,1),visibility 0s}
+.drawer-back{
+  width:34px;height:34px;border-radius:50%;background:#fff;color:#33373d;
+  box-shadow:0 2px 10px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;
+  margin:0 0 10px 16px;
+}
+.drawer-back svg{width:20px;height:20px}
+.drawer-cap{font-size:12px;color:#a3a7ae;padding:8px 18px 8px}
+.drawer-item{
+  display:flex;align-items:center;gap:8px;width:100%;padding:12px 18px;
+  font-size:15.5px;color:#22262c;text-align:left;
+}
+.drawer-item span{flex:1}
+.drawer-item em{font-style:normal;font-size:11px;color:#7ba7ef;letter-spacing:.2px}
+.drawer-item b{font-size:12.5px;color:#a3a7ae;font-weight:400}
+.drawer-item i{font-style:normal;color:#cfd3d8;font-size:16px;line-height:1}
+.drawer-item:active{background:#f6f7f9}
+.drawer-item.static{cursor:default}
+.switch{width:44px;height:26px;border-radius:13px;background:#e6e8eb;position:relative;transition:background .2s;flex:none}
+.switch.on{background:#3a7afe}
+.switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+.switch .knob{
+  position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .2s;pointer-events:none;
+}
+.switch input:checked + .knob{transform:translateX(18px)}
+
+/* 周次选择弹层 */
+.week-cell{height:52px;border-radius:9px;background:#f4f5f7;font-size:15.5px;color:#33373d}
+.week-cell.current:not(.selected){background:#d8dade;color:#5a5f66;box-shadow:none;font-size:12px}
+.week-cell.selected{background:#2f6bff}
+
+/* 换肤 */
+body.theme-blue .phone{background:#eef4ff}
+body.theme-warm .phone{background:#fdf6ec}
+
+/* 背景照片：铺在 .app 之下，主要界面用半透明白保证文字可读 */
+.phone.has-bg::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--bg-image,none);background-size:cover;background-position:center;
+}
+.phone.has-bg::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:rgba(255,255,255,.74);
+}
+.phone.has-bg .topbar,
+.phone.has-bg .datebar,
+.phone.has-bg .home-dates,
+.phone.has-bg #homeView,
+.phone.has-bg #dayView,
+.phone.has-bg .day-scroll,
+.phone.has-bg .tabbar{background-color:rgba(255,255,255,.78)}
+.phone.has-bg .grid-scroll{background-color:rgba(255,255,255,.56)}
+.phone.has-bg .course-card,
+.phone.has-bg .day-card{background-color:rgba(255,255,255,.94)}
+
+/* 个性换肤面板 */
+.skin-body{padding:0 20px 22px}
+.skin-section-title{margin-top:20px}
+.theme-options{display:flex;gap:9px;margin-bottom:10px}
+.theme-opt{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:11px 4px 9px;border:1px solid #e8eaee;border-radius:11px;
+  background:#fafbfc;font-size:12px;color:#6b7280;
+}
+.theme-opt.selected{border-color:#3478f6;background:#f0f6ff;color:#2f6bff;font-weight:600}
+.theme-opt:active{background:#eef1f5}
+.theme-swatch{width:100%;height:26px;border-radius:7px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.04) inset}
+.sw-default{background:#f6f7f9}
+.sw-blue{background:#e3edff}
+.sw-warm{background:#f9ecd8}
+.bg-preview{
+  display:flex;align-items:center;gap:11px;margin-top:12px;padding:9px;
+  border:1px solid #e8eaee;border-radius:11px;background:#fafbfc;
+}
+.bg-preview[hidden]{display:none}
+.bg-preview img{width:64px;height:48px;object-fit:cover;border-radius:7px;flex:none;background:#e9edf3}
+.bg-preview-meta{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bg-preview-meta span{font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-preview-meta .link-btn{font-size:12px;color:#e05a5a;flex:none}
+.skin-tip{margin:10px 0 0}
+
+/* 日视图右上角“周”图标 */
+.week-glyph{width:23px;height:23px;border:1.9px solid currentColor;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;line-height:1}
+
+/* .primary-btn 的 display:block 会盖掉 UA 的 [hidden]{display:none}，
+   导致「立即安装」在浏览器没给原生安装框时仍然显示、点了没反应 */
+.primary-btn[hidden]{display:none}
