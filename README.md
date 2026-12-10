@@ -59,7 +59,7 @@ chen-project-hub/
 | --- | --- | --- |
 | [music-score-counter](projects/web-app/music-score-counter/) | 单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表 | 五组样例数据出五行成绩表，17 条断言全过，390 视口零横向溢出 |
 | [sports-health-tracker](projects/web-app/sports-health-tracker/) | 单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面 | 13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖 |
-| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 18 条静态断言与 16 项浏览器冒烟全过，18 门示例课程、12 节次、9 套配色 |
+| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 结构检查 18/18、PDF 导入回归 37/37（样本 PDF 解析出 10 门课）、浏览器冒烟 16/16 全过 |
 
 ### game · 互动游戏
 
@@ -74,6 +74,10 @@ chen-project-hub/
 | [travel-route-core](projects/algorithm/travel-route-core/) | 旅行攻略小程序的路线排序模块，最近邻贪心加 2-opt、带权分日排程与顺路度评分 | 17 个景点，134.3 km 优化到 101.1 km，33 条断言全过 |
 <!-- END:PROJECT_INDEX -->
 
-## 许可
+## 体积与许可
 
-仓库里的代码统一用 [MIT License](LICENSE)，可以自由学习、修改和再分发。每个项目自己的数据来源和第三方依赖写在各自的 README 里。
+仓库目前跟踪的文件合计 52 MB，其中两块占大头：`super-schedule` 的 OCR 语言包 19 MB，`changzheng-faith-road` 的单文件 HTML 12 MB。两个文件都低于 GitHub 单文件 100 MB 的硬限制，所以直接入库；`check-repo.mjs` 会在单文件超过 20 MB 时提醒、超过 95 MB 时直接判不通过，避免推送后才发现被拒。以后再加这类第三方运行时，先看体积再决定是入库还是改成首次运行下载。
+
+三个分类 `course`、`tool`、`data` 目前是空的，`gen-index.sh` 会跳过空分类，不会在索引里留空标题，等有项目再建目录即可。
+
+许可方面，仓库根目录一份 [MIT License](LICENSE) 覆盖所有项目，各项目 README 的「数据与开源许可」小节会写明这一点；第三方库的许可证在自己的 README 里单独说明，不并进仓库的 MIT。

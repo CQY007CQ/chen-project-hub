@@ -65,7 +65,7 @@ function listFiles(dir, out = []) {
   return out;
 }
 
-function checkProject(cat, name) {
+function checkProject(cat, name, allNames) {
   const dir = path.join(PROJECTS, cat, name);
   const issues = [];
   const warns = [];
@@ -73,6 +73,12 @@ function checkProject(cat, name) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
     issues.push("目录名只允许小写字母、数字和连字符");
   }
+
+  const dup = (allNames || []).filter((n) => n === name).length;
+  if (dup > 1) issues.push("项目名在仓库里出现 " + dup + " 次，索引和提交信息会冲突");
+
+  let metaResult = "";
+  let metaTest = "";
 
   const metaPath = path.join(dir, "project.json");
   if (!fs.existsSync(metaPath)) {
@@ -88,6 +94,8 @@ function checkProject(cat, name) {
       if (meta.entry && !fs.existsSync(path.join(dir, meta.entry))) {
         issues.push("project.json 指向的入口文件不存在：" + meta.entry);
       }
+      metaResult = String(meta.result || "");
+      metaTest = String(meta.test || "");
     } catch (e) {
       issues.push("project.json 解析失败：" + e.message);
     }
@@ -131,12 +139,38 @@ function checkProject(cat, name) {
       issues.push("package.json 解析失败：" + e.message);
     }
     if (pkg && (!pkg.scripts || !pkg.scripts.test)) warns.push("package.json 没有 test 脚本");
+    if (pkg && pkg.scripts && pkg.scripts.test && metaTest && pkg.scripts.test.trim() !== metaTest.trim()) {
+      warns.push("project.json 的 test 是 " + metaTest + "，package.json 的 test 是 " + pkg.scripts.test);
+    }
   } else {
     warns.push("没有 package.json，评审时无法用统一命令复现");
   }
 
-  const textFiles = listFiles(dir).filter((f) => /\.(js|mjs|cjs|json|md|html|txt|sh|py|css)$/i.test(f));
-  for (const f of textFiles) {
+  // project.json 的 result 写着「33 条断言全过」这类数字，README 里必须能找到同样的数字，
+  // 否则两边会各说各话。只比对 >=2 位的数字，避免 1、2 这种噪声。
+  if (metaResult) {
+    const numbers = (metaResult.match(/\d+(?:\.\d+)?/g) || []).filter((n) => n.length >= 2);
+    const readmeText = readIf(readme);
+    const missing = numbers.filter((n) => !readmeText.includes(n));
+    if (missing.length) {
+      warns.push("project.json 的 result 数字在 README 里找不到：" + missing.join(", "));
+    }
+  }
+
+  // 单文件接近 GitHub 100 MB 硬限制时直接报错，避免推送才失败
+  for (const f of listFiles(dir)) {
+    const mb = fs.statSync(f).size / 1024 / 1024;
+    if (mb > 95) issues.push("文件超过 95 MB，GitHub 会拒收：" + rel(f) + "（" + mb.toFixed(1) + " MB）");
+    else if (mb > 20) warns.push("大文件 " + rel(f) + "（" + mb.toFixed(1) + " MB）");
+  }
+
+  // 项目 README 的许可说明要和根 LICENSE 一致
+  const licSection = readIf(readme).split(/^##\s*数据与开源许可/m)[1] || "";
+  if (licSection && !/MIT/.test(licSection)) {
+    warns.push("README 的「数据与开源许可」没有写明与根目录一致的 MIT 许可");
+  }
+
+  const textFiles = listFiles(dir).filter((f) => /\.(js|mjs|cjs|json|md|html|txt|sh|py|css)$/i.test(f));  for (const f of textFiles) {
     // 第三方打包产物不参与密钥扫描：压缩库和内嵌 base64 WASM 的包装文件里，
     // 随机字符串会撞上 AKID / sk- 这类正则，属于必然误报。这类文件的合规性
     // 由 README 的来源与许可证说明承担，不再逐字扫。
@@ -178,6 +212,8 @@ for (const cat of fs.readdirSync(PROJECTS, { withFileTypes: true })) {
   }
 }
 
+const allNames = entries.filter((e) => e.name).map((e) => e.name);
+
 let selected = entries;
 if (only) selected = entries.filter((e) => e.name === only);
 
@@ -191,7 +227,7 @@ for (const e of selected) {
     console.log("✗ " + e.cat + "  不在允许的分类里（" + CATEGORIES.join(" / ") + "）");
     continue;
   }
-  const r = checkProject(e.cat, e.name);
+  const r = checkProject(e.cat, e.name, allNames);
   const ok = r.issues.length === 0;
   if (!ok) failed++;
   if (r.warns.length) warned++;
