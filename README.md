@@ -12,6 +12,7 @@ chen-project-hub/
 │  ├─ README.md                  模板说明，写清每部分该放什么
 │  ├─ PROJECT_CHECKLIST.md       提交前逐项核对的清单
 │  ├─ package.json               示例依赖文件，创建时自动换成项目名
+│  ├─ project.json               索引元数据，七个字段，创建时生成骨架
 │  ├─ src/main.js                能跑的最小示例
 │  ├─ data/sample.json           示例数据
 │  ├─ tests/test.js              示例测试，5 条断言

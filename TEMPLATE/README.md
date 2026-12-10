@@ -12,7 +12,7 @@
 
 ## 目录结构
 
-用目录树展示项目结构。固定保留 `src/` 放源码、`data/` 放数据、`tests/` 放测试、`docs/images/` 放截图，外加一份 README。项目大时可以再加别的目录，但这几个不要少。
+用目录树展示项目结构。固定保留 `src/` 放源码、`data/` 放数据、`tests/` 放测试、`docs/images/` 放截图，外加一份 README 和一份 `project.json`。项目大时可以再加别的目录，但这几个不要少。`project.json` 是根 README 索引的唯一来源，`category` 必须与项目所在的分类目录一致，`summary`、`result`、`entry`、`test` 四个字段不能为空，`result` 里的数字要和运行结果一致。
 
 ## 环境与运行
 

@@ -4,9 +4,11 @@
 
 ## 目录与源码
 
-- [ ] 项目放在 `projects/<项目英文名>/`，目录名只用小写字母、数字和连字符
+- [ ] 项目放在 `projects/<分类>/<项目名>/`，分类取自 `CATEGORIES.md` 的六个目录，项目名只用小写字母、数字和连字符
+- [ ] 项目名在全仓库唯一，`find projects -maxdepth 2 -type d -name '<项目名>'` 只返回一条
 - [ ] 源码放在 `src/`，数据放在 `data/`，测试放在 `tests/`，截图放在 `docs/images/`
 - [ ] README 已按模板的七个小节填完，没有留下「示例」「待填」这类占位内容
+- [ ] `project.json` 七个字段填全，`category` 与所在分类目录一致，`name` 与目录名一致，`result` 的数字与 README 一致
 - [ ] 没有 `.DS_Store`、`._*`、备份文件和空目录
 
 ## 可运行性
@@ -31,7 +33,7 @@
 
 ## 提交
 
-- [ ] 提交信息符合约定式提交格式，例如 `feat(projects): add xxx demo`
+- [ ] 提交信息符合约定式提交格式，带上分类，例如 `feat(projects): add web-app/music-score-counter demo`
 - [ ] 一次只提交一个项目
 - [ ] 提交前再跑一遍测试，确认输出与 README 里写的一致
 

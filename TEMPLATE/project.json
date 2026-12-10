@@ -1,0 +1,9 @@
+{
+  "name": "project-name",
+  "category": "web-app",
+  "summary": "",
+  "result": "",
+  "entry": "",
+  "test": "node tests/test.js",
+  "updated": "2000-01-01"
+}
