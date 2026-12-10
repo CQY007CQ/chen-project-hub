@@ -21,8 +21,18 @@ const WANT_SHOTS = process.argv.includes('--shots');
 const PORT = Number(process.env.PORT || 8123);
 
 (async () => {
-  const server = await listen(PORT);
-  const base = `http://127.0.0.1:${PORT}/`;
+  // 8123 被占用时自动退到系统分配的空闲端口，避免本机同时跑别的静态服务就整条命令失败
+  let server, usedPort = PORT;
+  try {
+    server = await listen(PORT);
+  } catch (e) {
+    if (e.code !== 'EADDRINUSE') throw e;
+    usedPort = 0;
+    server = await listen(0);
+    usedPort = server.address().port;
+    console.log('端口 ' + PORT + ' 已被占用，改用 ' + usedPort);
+  }
+  const base = `http://127.0.0.1:${usedPort}/`;
   // 默认用 Playwright 自带 Chromium；本机已有 Chrome 时可设 CHROMIUM_PATH 跳过下载。
   const exe = process.env.CHROMIUM_PATH;
   let browser;

@@ -42,7 +42,10 @@ function createServer() {
 
 function listen(port) {
   const server = createServer();
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
 }
 
 module.exports = { createServer, listen, SRC };
@@ -52,5 +55,12 @@ if (require.main === module) {
   listen(port).then(() => {
     console.log('课表已托管：http://127.0.0.1:' + port + '/');
     console.log('按 Ctrl+C 停止。');
+  }).catch((e) => {
+    if (e.code === 'EADDRINUSE') {
+      console.error('端口 ' + port + ' 已被占用，换一个：PORT=8124 node tests/serve.js');
+    } else {
+      console.error('启动失败：' + e.message);
+    }
+    process.exit(1);
   });
 }

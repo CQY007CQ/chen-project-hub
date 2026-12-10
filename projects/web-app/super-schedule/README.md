@@ -62,7 +62,6 @@ super-schedule/
 │  └─ settings.png               设置页
 ├─ package.json                  依赖与脚本入口
 ├─ project.json                  仓库索引元数据
-├─ PROJECT_CHECKLIST.md          提交前核对清单
 └─ README.md
 ```
 
@@ -89,7 +88,14 @@ npm run test:browser
 npm run shots
 ```
 
-浏览器冒烟脚本默认用 Playwright 自带的 Chromium。如果本机已经装了 Chrome，想省掉那 100 多 MB 的下载，可以把 `CHROMIUM_PATH` 指向已有的浏览器可执行文件，脚本会直接用它启动；没装浏览器也没设这个变量时，脚本会打印提示并返回退出码 2，不会误报成测试失败。
+浏览器冒烟脚本默认用 Playwright 自带的 Chromium。`npx playwright install chromium` 要下载一百多 MB，网络受限时会长时间没有进度，这时把 `CHROMIUM_PATH` 指向本机已有的 Chromium 可执行文件即可跳过下载，脚本会直接用它启动；既没装浏览器也没设这个变量时，脚本会打印提示并返回退出码 2，不会误报成测试失败。本机 Playwright 缓存里已经有 Chromium 时，用下面这条命令自动找到它。
+
+```bash
+# 使用本机 Playwright 缓存中的 Chromium（无需下载）
+CHROMIUM_PATH="$(ls -d ~/Library/Caches/ms-playwright/chromium-*/chrome-mac-arm64/*.app/Contents/MacOS/* 2>/dev/null | head -1)" npm run test:browser
+```
+
+有系统 Chrome 的话也可以直接指向它。
 
 ```bash
 CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:browser
