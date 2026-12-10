@@ -35,13 +35,16 @@ music-score-counter/
 ├─ src/
 │  └─ music-score-counter.html     单文件程序，全部界面、样式与逻辑都在里面
 ├─ data/
-│  └─ sample-groups.json           五组样例比赛数据，截图和测试都用它
+│  ├─ sample-groups.json           五组样例比赛数据，截图和测试都用它
+│  └─ README.md                    数据字段说明与替换时的约束
 ├─ tests/
-│  └─ test.js                      17 条断言，抽内联脚本在 DOM stub 下跑真实函数
+│  ├─ test.js                      17 条断言，抽内联脚本在 DOM stub 下跑真实函数
+│  └─ browser-check.mjs            19 项浏览器断言，需要本机 Chrome，找不到会跳过
 ├─ docs/
 │  └─ images/
 │     ├─ input-page.png            录入页截图，五组数据已填
-│     └─ result-table.png          成绩表截图，含默认成绩与极值标记
+│     ├─ result-table.png          成绩表截图，含默认成绩与极值标记
+│     └─ result-mobile.png         同一张成绩表在 390 宽手机视口下的画面
 ├─ package.json                    只有 test 与 serve 两个脚本，无依赖
 ├─ project.json                    索引元数据，根 README 的表格从这里生成
 └─ README.md
@@ -59,6 +62,12 @@ python3 -m http.server 8123 --bind 127.0.0.1 --directory src
 
 浏览器打开 `http://127.0.0.1:8123/music-score-counter.html` 就是完整程序。之所以建议起服务而不是直接双击文件，是因为直接打开时浏览器对 `localStorage` 的限制因浏览器而异，用 `http://` 打开行为更稳定。
 
+起服务也可以用 package.json 里的脚本，等价于上面那条命令：
+
+```bash
+npm run serve
+```
+
 跑测试：
 
 ```bash
@@ -67,6 +76,14 @@ npm test
 ```
 
 也可以直接 `node tests/test.js`，效果一样。测试不依赖浏览器，它在 Node 里抽取出 HTML 的内联脚本，套一层最小的 DOM stub 后调用真实函数，覆盖去极值平均、字段级合并、删除墓碑、组号生成、脏值解析、旧存档迁移和样例数据一致性。
+
+另有一条浏览器端回归，检查双页切换、滑动翻页、快捷键、成绩框标红、390 视口布局和打印样式：
+
+```bash
+node tests/browser-check.mjs
+```
+
+它自己找本机 Chrome（Playwright 缓存里的 Chrome for Testing 或系统安装的都行），也可以用 `CHROME=/path/to/chrome` 指定。找不到 Chrome 时脚本打印跳过并以 0 退出，所以在没有浏览器的 CI 环境里不会失败，但那一刻的浏览器断言确实没跑。
 
 ## 运行结果
 
@@ -78,7 +95,7 @@ npm test
 | 第 2 组 95 94 96 与 93 94 | 成绩默认 95.00，极值标 max | 综合均分 94.33 |
 | 第 3 组 80 85 与 82 83 | 成绩默认 82.50，极值标 min | 综合均分 82.50 |
 | `node tests/test.js` | 17 条断言 | 通过 17，失败 0，退出码 0 |
-| 390×844 手机视口 | 七列单屏显示 | 页面横向溢出 0，表头不折行 |
+| 390×844 手机视口 | 七列单屏显示 | 页面横向溢出 0，表头不折行（`node tests/browser-check.mjs` 实测） |
 
 录入页的实际画面，五组数据填好后每组分数的个数会实时显示，超出 60~100 的分数字样标红提示。
 
@@ -87,6 +104,10 @@ npm test
 点「计算」后进入成绩表。第 1 组音协分 90 91 92 93 平均 91.50，程序把它填进成绩列；第 2 组综合分最高标 max，第 3 组最低标 min；最右三列分别是全组最高、最低和音协分均值，方便核对。
 
 ![成绩表](docs/images/result-table.png)
+
+同一份数据在 390×844 手机视口下的画面，七列自适应挤进一屏，`document.documentElement.scrollWidth` 与视口宽度都是 390，成绩表容器 `scrollWidth` 与 `clientWidth` 都是 366，也就是没有横向滚动。
+
+![手机视口成绩表](docs/images/result-mobile.png)
 
 ## 数据与开源许可
 
@@ -98,7 +119,7 @@ src 里没有引入第三方库，样式、交互和计算全部手写。原版�
 
 ## 后续计划
 
-- [ ] 补一条浏览器端回归脚本，覆盖双页切换、滑动翻页、快捷键与打印样式，目前这些只在开发机上手工验过。
+- [ ] 把浏览器回归接进 CI：现在 `browser-check.mjs` 只在有 Chrome 的机器上跑，CI 里会跳过，需要给 workflow 装一个无头浏览器。
 - [ ] 接回多人协作：需要独立部署带云服务的线上版，本仓库不保存发布键，改用运行时注入。
 - [ ] 成绩表加名次列，支持同分并列，并在复制结果里同步带上名次。
 - [ ] 把样例数据换成可配置的比赛模板，支持不同比赛类型自定义分数区间。
