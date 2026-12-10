@@ -56,6 +56,7 @@ chen-project-hub/
 
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
+| [music-score-counter](projects/web-app/music-score-counter/) | 单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表 | 五组样例数据出五行成绩表，17 条断言全过，390 视口零横向溢出 |
 | [sports-health-tracker](projects/web-app/sports-health-tracker/) | 单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面 | 13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖 |
 
 ### game · 互动游戏
