@@ -46,7 +46,7 @@ sports-health-tracker/
 
 ```bash
 node --version
-cd projects/sports-health-tracker
+cd projects/web-app/sports-health-tracker
 
 # 运行全部测试（数据完整性 + 渲染冒烟）
 node tests/test.js

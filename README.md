@@ -16,7 +16,6 @@ chen-project-hub/
 │  ├─ data/sample.json           示例数据
 │  ├─ tests/test.js              示例测试，5 条断言
 │  └─ docs/images/               运行截图
-├─ categories 说明见 CATEGORIES.md，项目统一放在 projects/<分类>/<项目名>/
 ├─ projects/                     已整理好的项目，按六类分目录
 │  ├─ web-app/                   浏览器里直接跑的应用
 │  ├─ game/                      互动叙事与小游戏
