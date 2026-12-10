@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * 仓库体检：逐个检查 projects/ 下的项目是否符合 TEMPLATE 定义的规范。
+ * 仓库体检：逐个检查 projects/<分类>/<项目> 是否符合 TEMPLATE 定义的规范。
  *
  * 检查项对应 TEMPLATE/PROJECT_CHECKLIST.md 里能自动判断的部分：
- *   目录命名、必备文件、README 七个小节、README 引用的截图是否存在、
- *   package.json 的 demo/test 脚本、敏感信息扫描。
+ *   分类目录合法、目录命名、project.json 与目录一致、必备文件、
+ *   README 七个小节、README 引用的截图是否存在、package.json 的 test 脚本、
+ *   敏感信息（含云端发布键与应用 ID）扫描。
  *
  * 用法：
  *   node scripts/check-repo.mjs          只做静态检查
@@ -21,6 +22,8 @@ import { fileURLToPath } from "url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROJECTS = path.join(ROOT, "projects");
 
+const CATEGORIES = ["web-app", "game", "algorithm", "course", "tool", "data"];
+
 const REQUIRED_SECTIONS = [
   "项目信息",
   "功能与创新点",
@@ -30,10 +33,15 @@ const REQUIRED_SECTIONS = [
   "数据与开源许可",
 ];
 
+const REQUIRED_META = ["name", "category", "summary", "result", "entry", "test", "updated"];
+
 const SECRET_RULES = [
   { re: /sk-[A-Za-z0-9]{16,}/, name: "疑似 OpenAI 风格密钥" },
   { re: /AIza[0-9A-Za-z_-]{20,}/, name: "疑似 Google API Key" },
   { re: /cloud1-[a-z0-9]{8,}/, name: "疑似腾讯云环境 ID" },
+  { re: /wbpk_[A-Za-z0-9_]{8,}/, name: "WorkBuddy 云端发布键" },
+  { re: /wbapp_[A-Za-z0-9]{6,}/, name: "WorkBuddy 应用 ID" },
+  { re: /AKID[0-9A-Za-z]{13,}/, name: "疑似腾讯云 SecretId" },
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, name: "私钥文件内容" },
   { re: /(password|passwd)\s*[:=]\s*["'][^"']{4,}["']/i, name: "明文密码" },
 ];
@@ -57,13 +65,32 @@ function listFiles(dir, out = []) {
   return out;
 }
 
-function checkProject(name) {
-  const dir = path.join(PROJECTS, name);
+function checkProject(cat, name) {
+  const dir = path.join(PROJECTS, cat, name);
   const issues = [];
   const warns = [];
 
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
     issues.push("目录名只允许小写字母、数字和连字符");
+  }
+
+  const metaPath = path.join(dir, "project.json");
+  if (!fs.existsSync(metaPath)) {
+    issues.push("缺 project.json，根索引里不会出现这个项目");
+  } else {
+    try {
+      const meta = JSON.parse(readIf(metaPath));
+      for (const k of REQUIRED_META) {
+        if (!String(meta[k] === undefined ? "" : meta[k]).trim()) issues.push("project.json 缺字段或为空：" + k);
+      }
+      if (meta.category !== cat) issues.push(`project.json 的 category 是 ${meta.category}，与目录 ${cat} 不一致`);
+      if (meta.name !== name) issues.push(`project.json 的 name 是 ${meta.name}，与目录名不一致`);
+      if (meta.entry && !fs.existsSync(path.join(dir, meta.entry))) {
+        issues.push("project.json 指向的入口文件不存在：" + meta.entry);
+      }
+    } catch (e) {
+      issues.push("project.json 解析失败：" + e.message);
+    }
   }
 
   const readme = path.join(dir, "README.md");
@@ -124,7 +151,7 @@ function checkProject(name) {
     }
   }
 
-  return { name, issues, warns, src: srcFiles.length, tests: testFiles.length, images: images.length };
+  return { cat, name, issues, warns, src: srcFiles.length, tests: testFiles.length, images: images.length };
 }
 
 if (!fs.existsSync(PROJECTS)) {
@@ -132,27 +159,43 @@ if (!fs.existsSync(PROJECTS)) {
   process.exit(1);
 }
 
-let names = fs
-  .readdirSync(PROJECTS, { withFileTypes: true })
-  .filter((e) => e.isDirectory() && !e.name.startsWith("."))
-  .map((e) => e.name)
-  .sort();
+// 只枚举 projects/<分类>/<项目>，分类目录本身不当作项目
+const entries = [];
+for (const cat of fs.readdirSync(PROJECTS, { withFileTypes: true })) {
+  if (!cat.isDirectory() || cat.name.startsWith(".")) continue;
+  if (!CATEGORIES.includes(cat.name)) {
+    entries.push({ cat: cat.name, name: null });
+    continue;
+  }
+  for (const p of fs.readdirSync(path.join(PROJECTS, cat.name), { withFileTypes: true })) {
+    if (!p.isDirectory() || p.name.startsWith(".")) continue;
+    entries.push({ cat: cat.name, name: p.name });
+  }
+}
 
-if (only) names = names.filter((n) => n === only);
+let selected = entries;
+if (only) selected = entries.filter((e) => e.name === only);
 
 let failed = 0;
 let warned = 0;
-console.log("检查 " + names.length + " 个项目" + (runTests ? "（含运行测试）" : "") + "\n");
+console.log("检查 " + selected.length + " 个项目" + (runTests ? "（含运行测试）" : "") + "\n");
 
-for (const name of names) {
-  const r = checkProject(name);
+for (const e of selected) {
+  if (e.name === null) {
+    failed++;
+    console.log("✗ " + e.cat + "  不在允许的分类里（" + CATEGORIES.join(" / ") + "）");
+    continue;
+  }
+  const r = checkProject(e.cat, e.name);
   const ok = r.issues.length === 0;
   if (!ok) failed++;
   if (r.warns.length) warned++;
-  console.log((ok ? "✓ " : "✗ ") + name + "  " + r.src + " 源码 / " + r.tests + " 测试 / " + r.images + " 截图");
+  console.log(
+    (ok ? "✓ " : "✗ ") + r.cat + "/" + r.name + "  " + r.src + " 源码 / " + r.tests + " 测试 / " + r.images + " 截图"
+  );
   for (const i of r.issues) console.log("    ✗ " + i);
   for (const w of r.warns) console.log("    · " + w);
 }
 
-console.log("\n结果：" + (names.length - failed) + " 通过 / " + failed + " 未通过" + (warned ? "，" + warned + " 个有提醒" : ""));
+console.log("\n结果：" + (selected.length - failed) + " 通过 / " + failed + " 未通过" + (warned ? "，" + warned + " 个有提醒" : ""));
 process.exit(failed === 0 ? 0 : 1);

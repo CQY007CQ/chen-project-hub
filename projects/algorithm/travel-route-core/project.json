@@ -1,0 +1,9 @@
+{
+  "name": "travel-route-core",
+  "category": "algorithm",
+  "summary": "旅行攻略小程序的路线排序模块，最近邻贪心加 2-opt、带权分日排程与顺路度评分",
+  "result": "17 个景点，134.3 km 优化到 101.1 km，33 条断言全过",
+  "entry": "src/route_demo.js",
+  "test": "node tests/test_route.js",
+  "updated": "2026-12-11"
+}
