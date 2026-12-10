@@ -86,7 +86,7 @@ ck(
 
 console.log("\n[5] 选项顺序");
 ck("素材层正确项全部排在第一位（渲染时洗牌）", stats.okPosition[0] === 6302, "第一位 " + stats.okPosition[0] + " 题");
-ck("源码里有确定性洗牌实现", src.indexOf("mulberry32") >= 0 || src.indexOf("0x6D2B79F5") >= 0);
+ck("源码里按存档记下洗牌顺序", src.indexOf("state.shuf") >= 0 && src.indexOf("state.shuf[key]=_ord.slice()") >= 0);
 
 console.log("\n[6] 数据文件一致性");
 const dataExists = fs.existsSync(DATA_PATH);

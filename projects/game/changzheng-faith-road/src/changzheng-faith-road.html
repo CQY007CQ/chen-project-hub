@@ -712,10 +712,33 @@ body.clean .step-label,body.clean .step-tip{display:none}
    后面几条 `.screen:not(#s-menu)` 的 padding 带 !important，这里同权重才盖得过。
    矮屏（≤760）本来就没有多余高度，一动就溢出，保持原样；横屏与首页、结局页也排除。 */
 @media (max-width:900px) and (min-height:760px){
-  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:90px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:90px!important;padding-bottom:20px!important}
   .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-tag{margin-bottom:2px}
   .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-name{font-size:20px;line-height:1.2;padding-bottom:2px!important;margin-bottom:2px}
   .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-date{margin-bottom:8px}
+}
+
+/* 矮屏（≤740 高）与横屏（≤470 高）单开一套紧凑版。这些尺寸下可用高度本来就紧，
+   居中排会把整块内容向上挤出屏幕，章节头正好压在工具条和信仰值条底下。
+   改成顶部让到两条 HUD 之下、从顶部顺排，内容还超就从下往上滚。 */
+@media (max-width:900px) and (max-height:740px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:92px!important;padding-bottom:16px!important;
+    justify-content:flex-start;overflow-y:auto}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-tag{font-size:9.5px;letter-spacing:.14em;margin-bottom:4px}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-name{font-size:19px;line-height:1.18;
+    padding-bottom:4px!important;margin-bottom:3px;border-bottom-width:2px}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-date{font-size:9.5px;margin-bottom:8px}
+  .screen:not(#s-menu):not(#s-end) .story{font-size:13px;line-height:1.72}
+  .screen:not(#s-menu):not(#s-end) .choices{gap:5px}
+  .screen:not(#s-menu):not(#s-end) .choice{font-size:11.5px;line-height:1.5;padding:7px 10px}
+}
+@media (max-height:470px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:74px!important;padding-bottom:10px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-name{font-size:17px;letter-spacing:.02em}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-date{display:none}
+  .screen:not(#s-menu):not(#s-end) .story{font-size:12px;line-height:1.6;min-height:0}
+  .screen:not(#s-menu):not(#s-end) .choices{gap:4px}
+  .screen:not(#s-menu):not(#s-end) .choice{font-size:11px;line-height:1.45;padding:5px 9px}
 }
 
 /* ============================================================
@@ -2465,6 +2488,50 @@ h1,h2,.eyebrow,.chapter-tag,.chapter-name,.chapter-date,.stage-step,.menu-kicker
   #s-menu .menu-card{width:100%;max-width:520px;margin:24px auto 0}
   #s-menu .menu-chap em{color:rgba(238,230,210,.6)!important}
   #s-menu .cont-game{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
+<style>
+/* ============================================================
+   紧凑版：矮屏、横屏与窄屏高比
+   桌面样式在这之前有重皮质感的二次定义（.choice 用 !important 改过字号），
+   所以这里统一用 .screen.active 提权并带 !important。
+   目标：章节头永远落在工具条与信仰值条之下；容不下时从上往下滚，
+   不再居中上溢把标题压到 HUD 底下。
+   ============================================================ */
+@media (max-width:900px) and (max-height:940px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:96px!important;padding-bottom:12px!important;
+    justify-content:flex-start!important;overflow-y:auto!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-tag{font-size:10px!important;letter-spacing:.16em!important;margin-bottom:6px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-name{font-size:22px!important;line-height:1.25!important;
+    padding-bottom:5px!important;margin-bottom:4px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-date{font-size:10px!important;margin-bottom:8px!important}
+  .screen.active .narrative{padding:12px 16px!important;margin-bottom:10px!important}
+  .screen.active .story{font-size:14px!important;line-height:1.72!important;min-height:0!important}
+  .screen.active .choices{gap:6px!important}
+  .screen.active .choice{font-size:13px!important;line-height:1.55!important;padding:8px 12px!important}
+  .screen.active .choice .k{width:22px!important;height:22px!important;font-size:10px!important}
+}
+@media (max-width:900px) and (max-height:740px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-tag{font-size:9.5px!important;margin-bottom:4px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-name{font-size:19px!important;line-height:1.18!important;
+    padding-bottom:4px!important;margin-bottom:3px!important;border-bottom-width:2px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-date{font-size:9.5px!important;margin-bottom:6px!important}
+  .screen.active .narrative{padding:9px 12px!important;margin-bottom:8px!important}
+  .screen.active .story{font-size:12.5px!important;line-height:1.6!important}
+  .screen.active .choices{gap:4px!important}
+  .screen.active .choice{font-size:11px!important;line-height:1.45!important;padding:6px 9px!important}
+  .screen.active .choice .k{width:19px!important;height:19px!important;font-size:9px!important}
+}
+@media (max-height:470px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:74px!important;padding-bottom:8px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-name{font-size:17px!important;letter-spacing:.02em!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag)>.chapter-date{display:none}
+  .screen.active .story{font-size:12px!important;line-height:1.55!important}
+  .screen.active .choices{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px!important}
+  .screen.active .choice{font-size:10.5px!important;line-height:1.4!important;padding:5px 8px!important}
+  .screen.active .stage-step{margin:3px 0!important;padding:2px 8px!important}
+  .screen.active .feedback{margin-top:8px!important;line-height:1.5!important}
+  .screen.active .narrative{margin-bottom:6px!important}
 }
 </style>
 </head>
@@ -9152,7 +9219,7 @@ h1,h2,.eyebrow,.chapter-tag,.chapter-name,.chapter-date,.stage-step,.menu-kicker
   var $ = function(id){ return document.getElementById(id); };
   var screens = ["menu","pre","c0","tb","xj","ds","lm","hc","wj","c1","cs","jl","jsj","hl","yh","asd","c1b","jjs","mj","c2","bz","bx","c2b","hdp","blz","wqz","zlz","bzg","wyb","dz","xz","sz","gz","c3","sch","end"];
   var state = { rush:0, fish:0, served:{}, taken:false, demo:false, stepIdx:0, pendingAdvance:null, muted:false,
-                faith:0, c1stage:0, c1done:false, c2done:false, c3step:0, c3done:false, decisions:{}, done:{} };
+                faith:0, c1stage:0, c1done:false, c2done:false, c3step:0, c3done:false, decisions:{}, done:{}, shuf:{} };
 
   /* ---------- 玩家设置 / 存档 / 收藏 ---------- */
   var SET={ speed:26, auto:0, vol:0.9, amb:0.55, font:"m", pace:1 };
@@ -9909,7 +9976,7 @@ h1,h2,.eyebrow,.chapter-tag,.chapter-name,.chapter-date,.stage-step,.menu-kicker
     VN.stop();
     state.rush=0; state.fish=0; state.served={}; state.taken=false;
     state.faith=0; state.c1stage=0; state.c1done=false; state.c2done=false; state.c3step=0; state.c3done=false;
-    state.decisions={}; state.done={}; state.roundAt={}; state.resumeAt={}; state.volSeen={};
+    state.decisions={}; state.done={}; state.roundAt={}; state.resumeAt={}; state.volSeen={}; state.shuf={};
     [1,2,3].forEach(function(n){ var b=$("bg"+n); if(b) b.classList.remove("on"); });
     $("mission").classList.remove("go","hold");
     $("flash").classList.remove("go"); $("flashCap").classList.remove("go");
@@ -11551,25 +11618,21 @@ function showInterlude(id,cb){
           fb.className="feedback soft"; fb.textContent="▸ "+r.hint; beat(fb); } },12000); } }
       box.innerHTML="";
       /* 素材里正确项一律排在第一位，照原顺序渲染等于「一直点第一个就能过」。
-         这里按关卡号加程号做确定性洗牌：同一程每次进入顺序固定（选错重试时不跳位），
-         不同程之间正确项位置被打散。 */
+         顺序在第一次进入这一程时随机洗一次，写进 state.shuf 跟着存档走：
+         选错重试、切关回来、读档重进都拿同一份顺序，换个存档重开才会重新洗。 */
       var _ord=[];
       (function(){
+        var key=String(id)+"#"+i;
+        var kept=state.shuf[key];
+        if(kept && kept.length===r.choices.length){
+          for(var k=0;k<kept.length;k++) _ord.push(kept[k]);
+          return;
+        }
         for(var k=0;k<r.choices.length;k++) _ord.push(k);
-        /* 种子用 FNV-1a 打散，随机数用 mulberry32；LCG 取模的低位周期太短，
-           会让正确项偏向固定位置。 */
-        var seed=2166136261, key=String(id)+"#"+i;
-        for(var k=0;k<key.length;k++){ seed^=key.charCodeAt(k); seed=Math.imul(seed,16777619)>>>0; }
-        function rnd(){
-          seed=(seed+0x6D2B79F5)>>>0;
-          var t=seed;
-          t=Math.imul(t^(t>>>15),t|1);
-          t^=t+Math.imul(t^(t>>>7),t|61);
-          return ((t^(t>>>14))>>>0)/4294967296;
-        }
         for(var k=_ord.length-1;k>0;k--){
-          var m=Math.floor(rnd()*(k+1)), tp=_ord[k]; _ord[k]=_ord[m]; _ord[m]=tp;
+          var m=Math.floor(Math.random()*(k+1)), tp=_ord[k]; _ord[k]=_ord[m]; _ord[m]=tp;
         }
+        state.shuf[key]=_ord.slice();
       })();
       _ord.forEach(function(oi,j){
         var c=r.choices[oi];
@@ -12379,9 +12442,9 @@ function doSave(k){
 var all=lsGet(SAVE_KEY)||{};
 /* 道具五格是 DOM 状态，不是 state 字段，单独抓一次，读档时才摆得回去 */
 var pr=[]; [1,2,3,4,5].forEach(function(n){ var e=$("p"+n); if(e&&e.classList.contains("got")) pr.push(n); });
-all[k]={v:2,at:Date.now(),scene:curScene(),faith:state.faith,decisions:state.decisions,
+all[k]={v:3,at:Date.now(),scene:curScene(),faith:state.faith,decisions:state.decisions,
 done:state.done,taken:state.taken,fish:state.fish,served:state.served,rush:state.rush,
-c3step:state.c3step,c2p:pr, roundAt:state.roundAt||{},
+c3step:state.c3step,c2p:pr, roundAt:state.roundAt||{}, shuf:state.shuf||{},
 log:LOG.slice(-60)};
 lsPut(SAVE_KEY,all);
 if(k!=="auto"){ Sound.right(); renderSys("save"); }
@@ -12396,6 +12459,7 @@ state.decisions=d.decisions||{};
 state.taken=!!d.taken;
 state.done=(d.done&&typeof d.done==="object")?d.done:{};
 state.roundAt=(d.roundAt&&typeof d.roundAt==="object")?d.roundAt:{};
+state.shuf=(d.shuf&&typeof d.shuf==="object")?d.shuf:{};
 state.resumeAt={};
 Object.keys(state.roundAt).forEach(function(k){ state.resumeAt[k]=state.roundAt[k]; });
 state.c1done=!!state.done.c1; state.c2done=!!state.done.c2; state.c3done=!!state.done.c3;
@@ -73735,6 +73799,10 @@ var LEVEL_ORDER=["n63", "n64", "n01", "f01", "n65", "n66", "tb", "f02", "n02", "
   window.addEventListener("resize", fitStage);
   window.addEventListener("orientationchange", function(){ setTimeout(fitStage, 120); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
+  /* 无头回归用：只有地址带 ?probe=1 才挂这个只读入口，正常游玩不产生全局变量 */
+  if(/[?&]probe=1(?:&|$|\/)/.test(location.search)){
+    window.__probe={levels:LEVEL_ORDER, lvStart:lvStart, go:go, stopVN:function(){ VN.stop(); }, state:state};
+  }
 })();
 </script>
 
