@@ -10,7 +10,7 @@
 
 ## Tesseract.js
 
-`ocr/tesseract.min.js`、`ocr/worker.min.js` 来自 Tesseract.js，许可证 Apache License 2.0。这两个文件是加载器与 worker 运行时，负责在浏览器里调用 WebAssembly 版本的光学字符识别。原始文件头部提示许可证信息见同名 `*.LICENSE.txt`，本目录未随带该文本文件，许可证归属仍为 Apache License 2.0。
+`ocr/tesseract.min.js`、`ocr/worker.min.js` 来自 Tesseract.js 5.1.1，许可证 Apache License 2.0。这两个文件是加载器与 worker 运行时，负责在浏览器里调用 WebAssembly 版本的光学字符识别。原始文件头部提示许可证信息见同名 `*.LICENSE.txt`，本目录未随带该文本文件，许可证归属仍为 Apache License 2.0。
 
 ## Tesseract WebAssembly 核心
 

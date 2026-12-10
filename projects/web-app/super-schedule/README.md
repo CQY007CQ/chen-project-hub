@@ -46,7 +46,8 @@ super-schedule/
 │     ├─ pdf.worker.min.js       PDF 解析 worker
 │     ├─ pdf.worker.bundle.js    worker 打包副本
 │     ├─ cmaps/                  5 个中文字体映射文件
-│     └─ ocr/                    Tesseract 主库、worker、WASM 核心与中文语言包
+│     ├─ ocr/                    Tesseract 主库、worker、WASM 核心与中文语言包
+│     └─ SOURCES.md              第三方库的版本、来源与许可证清单
 ├─ data/
 │  └─ README.md                  数据说明，本项目不附带课表数据集
 ├─ tests/
@@ -146,7 +147,7 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 
 项目不使用模型，也不涉及训练。解析全部是本地规则：PDF 文本层用 pdf.js 抽文字，再按行聚类、词典匹配、正则识别周次与教室号；扫描件走 Tesseract 的中文 LSTM 模型做 OCR 兜底，模型文件随仓库提供，不做任何微调。
 
-第三方代码放在 `src/vendor/`，来源和许可如下。pdf.js 来自 Mozilla 的 pdf.js 项目，Apache-2.0 许可，可商用，保留原始版权声明。Tesseract.js 及其 WASM 核心来自 tesseract.js 项目，Apache-2.0 许可。中文识别模型 `chi_sim.traineddata.gz` 来自 tessdata_fast 仓库，Apache-2.0 许可。这四项都只做运行时调用，没有修改源码，也没有二次分发修改版。项目自身的代码用 MIT 许可，见仓库根目录的 `LICENSE`，可以自由学习、修改和再分发。
+第三方代码放在 `src/vendor/`，来源和许可如下，逐文件的版本号与下载出处写在同目录的 `SOURCES.md` 里。pdf.js 3.11.174 来自 Mozilla 的 pdf.js 项目，Apache-2.0 许可，可商用，保留原始版权声明。Tesseract.js 5.1.1 及其 WASM 核心来自 tesseract.js 项目，Apache-2.0 许可。中文识别模型 `chi_sim.traineddata.gz` 来自 tessdata_fast 仓库，Apache-2.0 许可。这些库都只做运行时调用，没有修改源码，也没有二次分发修改版。项目自身的代码用 MIT 许可，见仓库根目录的 `LICENSE`，可以自由学习、修改和再分发。
 
 仓库里不包含账号、密码、Token、私钥、云环境 ID 或个人信息，线上托管用的分享码已经从资源地址和 PWA 清单里移除。结构检查会扫描源码并在命中分享码、真实课程、教师姓名、凭证模式时失败，所以后续改代码不会把这些东西悄悄带进来。
 
