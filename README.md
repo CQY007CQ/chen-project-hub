@@ -39,7 +39,7 @@ chen-project-hub/
 
 ## 项目索引
 
-根 README 的项目表格不手写，来源是每个项目目录里的 `project.json`。跑 `bash scripts/gen-index.sh` 会扫描 `projects/<分类>/<项目名>/`，校验分类与目录一致、字段不为空，然后按固定分类顺序重写上面那个标记区块。两台机器同时加不同项目时，rebase 遇到这块冲突直接整段丢掉再重新生成，不要手工合并表格行。
+根 README 的项目表格不手写，来源是每个项目目录里的 `project.json`。跑 `bash scripts/gen-index.sh` 会扫描 `projects/<分类>/<项目名>/`，校验分类与目录一致、字段不为空，然后按固定分类顺序重写下面那个标记区块。两台机器同时加不同项目时，rebase 遇到这块冲突直接整段丢掉再重新生成，不要手工合并表格行。
 
 ## 仓库体检
 
@@ -58,7 +58,7 @@ chen-project-hub/
 | --- | --- | --- |
 | [music-score-counter](projects/web-app/music-score-counter/) | 单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表 | 五组样例数据出五行成绩表，17 条断言全过，390 视口零横向溢出 |
 | [sports-health-tracker](projects/web-app/sports-health-tracker/) | 单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面 | 13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖 |
-| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 课表解析导入、本地存储与离线安装 | 结构检查 18/18、浏览器冒烟 16/16 全过，示例课表 18 门覆盖 5 个星期 |
+| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 18 条静态断言与 16 项浏览器冒烟全过，18 门示例课程、12 节次、9 套配色 |
 
 ### game · 互动游戏
 
