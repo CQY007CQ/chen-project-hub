@@ -110,9 +110,23 @@ const PORT = Number(process.env.PORT || 8123);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__APP_READY__ === true, { timeout: 20000 }).catch(() => {});
   ok('14 刷新后课程仍在', (await page.locator('#grid .course-card').count()) === 18);
+  // PDF 导入链路：用仓库里的合成样本真实走一遍上传 -> 解析 -> 预览
+  const fixture = path.join(ROOT, 'tests', 'fixtures', 'sample-schedule.pdf');
+  await page.locator('.tab[data-tab="settings"]').click();
+  await page.waitForTimeout(200);
+  await page.locator('#settingsView input[data-import]').first().setInputFiles(fixture);
+  await page.waitForSelector('#previewCard:not([hidden])', { timeout: 30000 });
+  const previewRows = await page.locator('#previewList .preview-row').count();
+  ok('15 样本 PDF 解析出预览行', previewRows === 10, 'rows=' + previewRows);
+  if (WANT_SHOTS) {
+    await page.locator('#previewCard').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2600); // 等「正在解析 PDF…」提示淡出
+    await page.screenshot({ path: path.join(SHOTS, 'pdf-import.png') });
+  }
+
   const jsErrors = errors.filter((e) => !/ServiceWorker|sw\.js|favicon\.ico/i.test(e));
-  ok('15 无 JS 报错', jsErrors.length === 0, jsErrors.slice(0, 2).join(' | '));
-  ok('16 无 404 资源', missing.length === 0, missing.slice(0, 3).join(' | '));
+  ok('16 无 JS 报错', jsErrors.length === 0, jsErrors.slice(0, 2).join(' | '));
+  ok('17 无 404 资源', missing.length === 0, missing.slice(0, 3).join(' | '));
 
   await browser.close();
   server.close();

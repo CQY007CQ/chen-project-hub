@@ -2,11 +2,13 @@
   "name": "super-schedule",
   "version": "41.0.0",
   "private": true,
-  "description": "晨的课表：纯前端课程表 PWA，周/日课表、PDF 课表解析导入、本地存储",
+  "description": "晨的课表：纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储",
   "scripts": {
     "serve": "node tests/serve.js",
     "demo": "node tests/smoke-browser.js",
-    "test": "node tests/test.js",
+    "test": "node tests/test.js && node tests/test-pdf-import.js",
+    "test:static": "node tests/test.js",
+    "test:pdf": "node tests/test-pdf-import.js",
     "test:browser": "node tests/smoke-browser.js",
     "shots": "node tests/smoke-browser.js --shots"
   },
