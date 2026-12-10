@@ -16,7 +16,8 @@ chen-project-hub/
 │  ├─ tests/                     测试脚本
 │  └─ docs/images/               运行截图
 ├─ projects/                     已整理好的项目
-│  └─ travel-route-core/         旅行攻略小程序的路线排序模块
+│  ├─ travel-route-core/         旅行攻略小程序的路线排序模块
+│  └─ sports-health-tracker/     单文件运动健康追踪器
 ├─ scripts/new-project.sh        一键从模板创建新项目目录
 └─ LICENSE                       MIT 许可
 ```
@@ -32,6 +33,7 @@ chen-project-hub/
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
 | [travel-route-core](projects/travel-route-core/) | 旅行攻略小程序的路线排序模块，最近邻加 2-opt，分日排程和顺路度评分 | 17 个景点，134.3 km 优化到 101.1 km，33 条断言全过 |
+| [sports-health-tracker](projects/sports-health-tracker/) | 单文件运动健康追踪器，八个主界面，运动饮食记录、计划教练与篮球排球记分台 | 13 条数据断言 + 64/64 渲染冒烟全过，零第三方依赖 |
 
 ## 许可
 
