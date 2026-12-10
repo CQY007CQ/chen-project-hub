@@ -706,6 +706,17 @@ body.clean .step-label,body.clean .step-tip{display:none}
   #s-end .final-quote{font-size:14px;line-height:1.75;padding:12px 16px}
   #s-end .end-story{font-size:12px;line-height:1.85}
 }
+/* 窄屏：工具条与信仰值条几乎横跨整个屏宽，关卡页顶端的「第 N 页 / 章名 / 日期」
+   原来从 padding 26px 处起排，前半截正好压在工具条和信仰值条下面。带章节头的屏
+   把上边距让到两条 HUD 之下，同时把章节头压成紧凑两行，省出的高度抵掉让位的一截。
+   后面几条 `.screen:not(#s-menu)` 的 padding 带 !important，这里同权重才盖得过。
+   矮屏（≤760）本来就没有多余高度，一动就溢出，保持原样；横屏与首页、结局页也排除。 */
+@media (max-width:900px) and (min-height:760px){
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-tag){padding-top:90px!important}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-tag{margin-bottom:2px}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-name{font-size:20px;line-height:1.2;padding-bottom:2px!important;margin-bottom:2px}
+  .screen:not(#s-menu):not(#s-end):has(>.chapter-name)>.chapter-date{margin-bottom:8px}
+}
 
 /* ============================================================
    质感层 · v1（背景纵深 / 卡片 / 按钮 / HUD）
@@ -10474,10 +10485,18 @@ zanglao:{n:"data:image/webp;base64,UklGRkoZAgBXRUJQVlA4WAoAAAAQAAAAVwIARwMAQUxQS
        匀速吐字像机器念稿；有停顿才像人在说话。 */
     var TYPE_PAUSE={"，":2.3,"、":1.9,"；":2.5,"：":2.1,"。":4.0,"！":4.4,"？":4.2,
                     "—":5.2,"…":2.8,"」":1.5,"）":1.3};
+    /* 逐字追加只在文本节点上改值；整段 innerHTML 只在遇到收引号「」时重建一次，
+       把「…」包成金色。原来每个字都整段重解析 HTML，长句每字一次样式重算。 */
+    function buildPrefix(box,prefix){
+      box.innerHTML=prefix.replace(/「([^」]*)」/g,'<span class="em">「$1」</span>')+'<span class="cursor"></span>';
+      var t=document.createTextNode("");
+      box.insertBefore(t,box.lastChild);
+      return t;
+    }
     function typewrite(text){
       fullText=text; typing=true;
       var box=$("vnText");
-      box.innerHTML="";
+      var tn=buildPrefix(box,"");
       /* 每换一句，字从纸面浮起来一次 */
       box.classList.remove("ln-in"); void box.offsetWidth; box.classList.add("ln-in");
       clearTimeout(timer); timer=null;
@@ -10487,12 +10506,12 @@ zanglao:{n:"data:image/webp;base64,UklGRkoZAgBXRUJQVlA4WAoAAAAQAAAAVwIARwMAQUxQS
       (function step(){
         if(!typing) return;
         i++;
-        // 支持 {em:...} 简单高亮：把「」内文字标金色
-        var seg=fullText.slice(0,i);
-        seg=seg.replace(/「([^」]*)」/g,'<span class="em">「$1」</span>');
-        box.innerHTML=seg+'<span class="cursor"></span>';
+        var ch=fullText.charAt(i-1);
+        if(ch==="」") tn=buildPrefix(box,fullText.slice(0,i));
+        else if(tn.parentNode) tn.nodeValue+=ch;
+        else tn=buildPrefix(box,fullText.slice(0,i));
         if(i>=fullText.length){ finishType(); scheduleAuto(); return; }
-        var m=TYPE_PAUSE[fullText.charAt(i-1)];
+        var m=TYPE_PAUSE[ch];
         var wait=base+(m?Math.min(300,base*m)*k:0);
         timer=setTimeout(step,wait);
       })();
@@ -10935,10 +10954,20 @@ function renderQuote(){
     var fc=sec.querySelector(".fact-card"); if(!fc) return;
     var qi=QMAP[id]; if(qi===undefined||!QUOTES[qi]) return;
     var q=QUOTES[qi];
+    /* 出处栏：篇名本身已带书名号（《周易·乾卦》），来源再写一遍书名（《周易》 · 先秦）
+       会变成「—— 《周易·乾卦》 · 《周易》 · 先秦」，书名连排两次。这里把重复的那截去掉：
+       来源以同一个书名开头时，只留后面的朝代；《左传》这类书名与篇名同名的，来源整段舍去。 */
+    var _src=q.s||"", _tt=q.t||"";
+    var _tb=(_tt.match(/^《([^·》]+)/)||[])[1];
+    if(_tb){
+      var _sb=_src.match(/^《([^》]+)》\s*(·)?\s*/);
+      if(_sb && _sb[1]===_tb) _src=_src.slice(_sb[0].length);
+      else if(_sb && _tt.indexOf("《"+_sb[1]+"》")===0) _src="";
+    }
     var d=document.createElement("div"); d.className="quote-strip q-"+q.k;
     d.innerHTML='<div class="qs-mark">'+(q.k==="poem"?"诗":q.k==="word"?"言":"史")+'</div>'+
       '<div class="qs-main"><div class="qs-body">'+q.b+'</div>'+
-      '<div class="qs-src">—— '+q.t+' · '+q.s+'</div></div>';
+      '<div class="qs-src">—— '+q.t+(_src?' · '+_src:'')+'</div></div>';
     fc.parentNode.insertBefore(d,fc);
   });
 }
@@ -11514,7 +11543,11 @@ function showInterlude(id,cb){
         st.classList.toggle("terse", _pl>0 && _pl<=26 && (r.story||"").indexOf("<br>")<0);
         beat(st); }
       if(fb){ fb.className="feedback"; fb.textContent=""; if(hintT){clearTimeout(hintT);hintT=null;}
-        if(r.hint){ hintT=setTimeout(function(){ if(fb && !fb.textContent && box.getAttribute("data-lock")===null){
+        if(r.hint){ hintT=setTimeout(function(){ hintT=null;
+          /* 12 秒的提示计时器要确认这一屏还在前台：中途切关再回来，
+             旧计时器会提前把提示写进刚重置的反馈行 */
+          var _scn=fb&&fb.closest?fb.closest(".screen"):null;
+          if(fb && _scn && _scn.classList.contains("active") && !fb.textContent && box.getAttribute("data-lock")===null){
           fb.className="feedback soft"; fb.textContent="▸ "+r.hint; beat(fb); } },12000); } }
       box.innerHTML="";
       /* 素材里正确项一律排在第一位，照原顺序渲染等于「一直点第一个就能过」。
@@ -73605,10 +73638,16 @@ var LEVEL_ORDER=["n63", "n64", "n01", "f01", "n65", "n66", "tb", "f02", "n02", "
     if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){
       if(SKIP && typeof SKIP==="function"){ e.preventDefault(); screenAdvance(); return; }
     }
+    /* 面板 / 文献卡 / 过场卡打开时，空格与方向键只该给面板用，不能顺带把剧情往后推 */
+    var _pop=function(id){
+      var n=$(id); if(!n) return false;
+      return n.classList.contains("open")||n.classList.contains("show");
+    };
+    if(_pop("sysPanel")||_pop("archivePanel")||_pop("voicePanel")||_pop("refveil")||_pop("ivveil")||_pop("scenePanel")) return;
     if(e.key===" "||e.key==="ArrowRight"){ e.preventDefault(); screenAdvance(); return; }
     if(VN.isActive()){
-      // VN 选项快捷键：A/B/C 或 1/2/3
-      var k=e.key.toUpperCase(), ci=({A:0,B:1,C:2,"1":0,"2":1,"3":2})[k];
+      // VN 选项快捷键：A—D 或 1—4（剧情程的抉择最多四支，原来只认到 C/3）
+      var k=e.key.toUpperCase(), ci=({A:0,B:1,C:2,D:3,"1":0,"2":1,"3":2,"4":3})[k];
       if(ci!==undefined){ var vb=$("vnChoices").children[ci]; if(vb){ e.preventDefault(); vb.click(); } }
       return;
     }
