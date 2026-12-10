@@ -1,0 +1,24 @@
+{
+  "name": "changzheng-faith-road",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《长征：信仰之路》零依赖单文件 HTML 互动叙事游戏，450 关 / 6302 题 / 2698 段剧情对白",
+  "main": "src/changzheng-faith-road.html",
+  "scripts": {
+    "demo": "node src/report.js",
+    "test": "node tests/test.js",
+    "export": "node src/export-levels.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "html-game",
+    "visual-novel",
+    "history",
+    "single-file",
+    "no-dependencies"
+  ],
+  "license": "MIT",
+  "dependencies": {}
+}
