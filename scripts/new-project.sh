@@ -24,9 +24,19 @@ if [ -e "$DEST" ]; then
 fi
 
 mkdir -p "$DEST"
-for item in README.md PROJECT_CHECKLIST.md src data tests docs; do
+for item in README.md PROJECT_CHECKLIST.md package.json src data tests docs; do
   cp -R "$ROOT/TEMPLATE/$item" "$DEST/$item"
 done
 
+# 把模板里的占位名换成真实项目名，省得后面忘记改
+if [ -f "$DEST/package.json" ]; then
+  sed -i '' "s/\"name\": \"project-name\"/\"name\": \"$NAME\"/" "$DEST/package.json" 2>/dev/null \
+    || sed -i "s/\"name\": \"project-name\"/\"name\": \"$NAME\"/" "$DEST/package.json"
+fi
+
 echo "已创建 $DEST"
-echo "下一步：编辑 $DEST/README.md，然后对照 PROJECT_CHECKLIST.md 填写。"
+echo "模板自带一个能跑的最小示例，先确认环境没问题："
+echo "  cd $DEST && npm test"
+echo ""
+echo "下一步：替换 src/ 和 tests/ 里的示例代码，按 README 七个章节填写，再对照 PROJECT_CHECKLIST.md 核对。"
+echo "提交前跑：node scripts/check-repo.mjs --only $NAME --run"

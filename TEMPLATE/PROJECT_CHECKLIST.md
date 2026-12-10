@@ -34,3 +34,7 @@
 - [ ] 提交信息符合约定式提交格式，例如 `feat(projects): add xxx demo`
 - [ ] 一次只提交一个项目
 - [ ] 提交前再跑一遍测试，确认输出与 README 里写的一致
+
+## 自动校验
+
+- [ ] 已运行 `node scripts/check-repo.mjs --only <项目名> --run`，没有 ✗ 项

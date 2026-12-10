@@ -1,0 +1,16 @@
+{
+  "name": "project-name",
+  "version": "0.1.0",
+  "private": true,
+  "description": "替换成项目的一句话说明",
+  "main": "src/main.js",
+  "scripts": {
+    "demo": "node src/main.js",
+    "test": "node tests/test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {}
+}

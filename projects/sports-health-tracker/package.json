@@ -1,0 +1,19 @@
+{
+  "name": "sports-health-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "全面健康 · 单文件运动健康追踪器：运动饮食记录、计划教练与篮球排球记分台",
+  "main": "src/sports-health.html",
+  "scripts": {
+    "test": "node tests/test.js",
+    "test:data": "node tests/test_data.js",
+    "test:smoke": "node tests/smoke.js src/sports-health.html",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["health", "single-file", "offline", "pwa"],
+  "license": "MIT",
+  "dependencies": {}
+}
