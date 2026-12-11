@@ -2,7 +2,7 @@
   "name": "changzheng-faith-road",
   "category": "game",
   "summary": "零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白",
-  "result": "450 关 / 9000 程 / 450 张引文卡 / 366 个篇目；42 条结构断言与 2252 项界面回归全过",
+  "result": "450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过",
   "entry": "src/changzheng-faith-road.html",
   "test": "node tests/test.js",
   "updated": "2026-12-11"

@@ -67,7 +67,7 @@ chen-project-hub/
 
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
-| [changzheng-faith-road](projects/game/changzheng-faith-road/) | 零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白 | 450 关 / 9000 程 / 450 张引文卡 / 366 个篇目；42 条结构断言与 2252 项界面回归全过 |
+| [changzheng-faith-road](projects/game/changzheng-faith-road/) | 零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白 | 450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过 |
 
 ### algorithm · 算法演示
 
