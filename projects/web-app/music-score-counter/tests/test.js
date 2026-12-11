@@ -237,6 +237,14 @@ test("旧存档按位置存 finals 时能迁移到 uid", () => {
   assert.strictEqual(st2.editedFinals.g1, true);
 });
 
+test("名次按成绩降序，同分并列，空值不参与", () => {
+  assert.deepStrictEqual([...S.ranksOf([91.5, 94.33, 82.5])], [2, 1, 3]);
+  assert.deepStrictEqual([...S.ranksOf([90, 90, 80])], [1, 1, 3]);
+  assert.deepStrictEqual([...S.ranksOf([null, 88, null])], [null, 1, null]);
+  assert.deepStrictEqual([...S.ranksOf([null, null])], [null, null]);
+  assert.deepStrictEqual([...S.ranksOf([80, 90, 90, 70])], [3, 1, 1, 4]);
+});
+
 test("样例数据能被解析且分数都在 60~100 之间", () => {
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "sample-groups.json"), "utf8"));
   const groups = raw.groups;

@@ -1,4 +1,4 @@
-// 浏览器端回归检查：用无头 Chrome + CDP 真跑页面，验证表格结构、默认成绩、滑动翻页、
+// 浏览器端回归检查：用无头 Chrome + CDP 真跑页面，验证表格结构（含名次列）、默认成绩、滑动翻页、
 // 快捷键、非法成绩标红、手机视口不横向溢出、打印媒体隐藏工具栏。
 // 运行：node tests/browser-check.mjs（需要本机有 Chrome，找不到会自动跳过）
 // 需要本机有 Chrome（Playwright 缓存或系统安装均可），可用 CHROME=/path/to/chrome 指定。
@@ -101,7 +101,7 @@ async function main() {
   })()`);
   const d = JSON.parse(desk);
   check("计算后切到成绩表", d.page === "pageResult", d.page);
-  check("表头列顺序不变", d.cols.join(",") === "组别,成绩,极值,原始,音协,最高,最低", d.cols.join(","));
+  check("表头八列顺序正确", d.cols.join(",") === "组别,名次,成绩,极值,原始,音协,最高,最低", d.cols.join(","));
   check("三个有数据的组各一行", d.rows === 4, "rows=" + d.rows);
   check("成绩默认填音协均分", d.fin1 === "91.50", d.fin1);
   check("成绩表工具栏有复制与打印", d.btns.includes("复制表格") && d.btns.includes("打印"), d.btns.join("/"));
@@ -152,7 +152,7 @@ async function main() {
     });
   })()`));
   check("页面整体不横向溢出", mob.docSW <= mob.vw, `docSW=${mob.docSW} vw=${mob.vw}`);
-  check("七列挤在一屏内，无需横向滚动", mob.raSW <= mob.raCW + 1, `raSW=${mob.raSW} raCW=${mob.raCW}`);
+  check("八列挤在一屏内，无需横向滚动", mob.raSW <= mob.raCW + 1, `raSW=${mob.raSW} raCW=${mob.raCW}`);
   check("手机表头单行不折行", mob.thSingleLine === true);
 
   console.log("打印媒体");
