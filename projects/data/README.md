@@ -1,12 +1,12 @@
 # 数据与可视化
 
-放以数据文件或图表为主产物的项目：清洗脚本加结果数据、统计口径说明、可视化图表。判断标准是别人来这个目录主要为了拿数据或图，程序本身不是重点；分析代码如果能独立复用、有测试和指标，放 `algorithm` 更合适。
+放以数据文件或图表为主产物的项目：清洗脚本加结果数据、统计口径说明、可视化图表。判断依据是访问者的主要目的为获取数据或图表，程序本身不是重点；分析代码如果能独立复用、有测试和指标，放 `algorithm` 更合适。
 
-现在还没有项目。新项目用 `bash scripts/new-project.sh data <项目名>`，原始数据、清洗后的数据、字段说明都放 `data/`，README 写清来源、采集时间、许可和能否公开。不能公开的数据别提交，改成生成脚本加脱敏样例。
+目前尚无项目。新项目通过 `bash scripts/new-project.sh data <项目名>` 创建，原始数据、清洗结果与字段说明置于 `data/`，README 注明来源、采集时间、许可与可公开性。不可公开的数据不应提交，应改为生成脚本配合脱敏样例。
 
 ## 现有项目
 
-下面这张表由 `bash scripts/gen-index.sh` 从各项目的 `project.json` 生成，和仓库根 README 里的索引同源，不要手改。空分类不会留空标题。
+下表由 `bash scripts/gen-index.sh` 依据各项目的 `project.json` 生成，与仓库根 README 的索引同源，不应手工修改。空分类不生成空标题。
 
 <!-- BEGIN:CATEGORY_PROJECTS -->
 这个分类目前还没有项目。
@@ -14,4 +14,4 @@
 
 ## 新增项目
 
-在仓库根目录执行 `bash scripts/new-project.sh data <项目名>`，原始数据与清洗后的数据都放 `data/`，README 里写清数据来源、采集时间、字段含义和是否可公开，不能公开的数据不要提交。填完 README 后跑一次 `bash scripts/gen-index.sh`，这个目录和根 README 的索引会一起更新。分类的完整准入标准写在仓库根的 `CATEGORIES.md`。
+新项目在仓库根目录通过 `bash scripts/new-project.sh data <项目名>` 创建，原始数据与清洗结果均置于 `data/`，README 注明数据来源、采集时间、字段含义与可公开性，不可公开的数据不应提交。完成 README 后执行一次 `bash scripts/gen-index.sh`，本目录与根 README 的索引同步更新。分类标准见仓库根目录的 `CATEGORIES.md`。
