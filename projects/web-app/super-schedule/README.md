@@ -83,7 +83,7 @@ cd projects/web-app/super-schedule
 # 起静态服务器预览，浏览器打开 http://127.0.0.1:8123/
 node tests/serve.js
 
-# 结构与合规检查 18 条 + PDF 导入回归 37 条，都不需要安装依赖
+# 结构与合规检查 18 条 + PDF 导入回归 41 条，都不需要安装依赖
 npm test
 
 # 只跑其中一层
@@ -184,4 +184,3 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 - [ ] 把解析器从「按行聚类」升级到按表格坐标聚类，改善多栏课表把相邻课程串行的概率
 - [ ] 用一张真正的扫描件 PDF 跑通 OCR 解析到课程的整条链路，现在只验证了 Tesseract 能识别画布文字
 - [ ] 给日视图补一个「今天剩余课程」的小组件，方便在首页直接看下一节课
-- [ ] 把浏览器冒烟接进 CI，用 Playwright 的 headless shell 跑，避免每次提交都依赖本机 Chrome
