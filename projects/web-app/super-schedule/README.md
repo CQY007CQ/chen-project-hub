@@ -54,9 +54,12 @@ super-schedule/
 ├─ tests/
 │  ├─ test.js                    结构与合规检查，18 条断言，零第三方依赖
 │  ├─ test-pdf-import.js         PDF 导入回归，41 条断言，直接用 src/vendor 里的 pdf.js
-│  ├─ make-sample-pdf.py        生成合成课表 PDF 固件的脚本，只用标准库
+│  ├─ make-sample-pdf.py        生成矢量课表 PDF 固件的脚本，只用标准库
+│  ├─ make-scan-pdf.js          生成扫描件（纯像素、无文本层）课表 PDF 的脚本
+│  ├─ test-ocr-pdf.js           扫描件整链路回归：上传 -> OCR -> 解析成课程
 │  ├─ fixtures/
-│  │  └─ sample-schedule.pdf     合成课表样本，10 门虚构课程
+│  │  ├─ sample-schedule.pdf     矢量样本，10 门虚构课程，有文本层
+│  │  └─ sample-schedule-scan.pdf  扫描件样本，同一张表但只有像素
 │  ├─ serve.js                   静态服务器，托管 src/ 供预览
 │  ├─ smoke-browser.js           浏览器冒烟 17 项，同时负责生成截图
 │  └─ smoke-ocr.js               OCR 兜底冒烟：画布出字交给 Tesseract 识别
@@ -98,6 +101,12 @@ npm run test:browser
 # OCR 兜底链路（同样需要浏览器，跑一次 1 秒内）
 npm run test:ocr
 
+# 扫描件 PDF 的整条导入链路（要跑 OCR 与表格重建，约 2 秒，不进 CI）
+npm run test:ocr-pdf
+
+# 需要重做扫描件样本时
+npm run make:scan-pdf
+
 # 重新生成 docs/images/ 里的截图
 npm run shots
 ```
@@ -128,6 +137,7 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 | `npm run test:browser` | 浏览器冒烟 | 17 / 17 通过，零 JS 报错、零 404 |
 | 上传 `tests/fixtures/sample-schedule.pdf` | 解析预览 | 10 行待确认记录，字段可直接改 |
 | `npm run test:ocr` | OCR 兜底链路 | 10 / 10 字符命中，合计约 0.6 秒（实测 570–586 ms） |
+| `npm run test:ocr-pdf` | 扫描件整链路 | 样本无文本层，解析出 9 / 10 门课，课程名命中 8 / 9，约 2 秒 |
 | 载入示例课表 | 周视图渲染 | 18 门课，覆盖 5 个星期，2 门非本周课置灰 |
 | 点周三日期 | 日视图渲染 | 当天 4 门课，按 1-2、3-4、5-6、7-8 节排开 |
 | 刷新页面 | 本地存储恢复 | 18 门课与视图状态全部保留 |
@@ -169,6 +179,8 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 
 ![PDF 解析预览](docs/images/pdf-import.png)
 
+同一张表还有一份扫描件版本 `tests/fixtures/sample-schedule-scan.pdf`，页面里只有像素、文本层为空，应用会自动落到 OCR 兜底：先用 Tesseract 逐格识别，再按网格重建课程。`npm run test:ocr-pdf` 实测解析出 9 门课、课程名命中 8 个，耗时约 2 秒；漏掉的是「体育与健康」那格，它的教室只写了「体育馆」没有门牌号，属于 OCR 版式里最容易与邻格混淆的情况，所以这个脚本只做回归、不作为质量门槛，也不接进 CI。
+
 ## 数据与开源许可
 
 项目不附带课程表数据集。课表内容由使用者自己录入或从自己的课表 PDF 导入，存在浏览器 localStorage 的 `super-schedule-v1` 键里，不上传、不联网、不写服务器。作者的真实课表、教师姓名和上课教室都不在仓库里，代码里那段示例课表是虚构课程，只用来演示界面和截图。仓库里唯一的课表 PDF 是 `tests/fixtures/sample-schedule.pdf`，由 `tests/make-sample-pdf.py` 生成，课程名、教师、教室全是虚构的，只用来给解析链路做回归固件，不代表真实课表的排版难度。真实课表属于个人信息，不放进仓库。
@@ -182,5 +194,4 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 ## 后续计划
 
 - [ ] 把解析器从「按行聚类」升级到按表格坐标聚类，改善多栏课表把相邻课程串行的概率
-- [ ] 用一张真正的扫描件 PDF 跑通 OCR 解析到课程的整条链路，现在只验证了 Tesseract 能识别画布文字
 - [ ] 给日视图补一个「今天剩余课程」的小组件，方便在首页直接看下一节课

@@ -11,7 +11,9 @@
     "test:pdf": "node tests/test-pdf-import.js",
     "test:browser": "node tests/smoke-browser.js",
     "test:ocr": "node tests/smoke-ocr.js",
-    "shots": "node tests/smoke-browser.js --shots"
+    "shots": "node tests/smoke-browser.js --shots",
+    "test:ocr-pdf": "node tests/test-ocr-pdf.js",
+    "make:scan-pdf": "node tests/make-scan-pdf.js"
   },
   "engines": {
     "node": ">=18"

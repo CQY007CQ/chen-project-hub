@@ -2,7 +2,7 @@
   "name": "super-schedule",
   "category": "web-app",
   "summary": "纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装",
-  "result": "结构检查 18/18、PDF 导入回归 41/41（样本 PDF 解析出 10 门课）、浏览器冒烟 17/17、OCR 链路 10/10 字符命中",
+  "result": "结构检查 18/18、PDF 导入回归 41/41、浏览器冒烟 17/17、OCR 画布 10/10 字符、扫描件 PDF 解析出 9/10 门课",
   "entry": "src/index.html",
   "test": "node tests/test.js && node tests/test-pdf-import.js",
   "updated": "2026-12-11"
