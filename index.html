@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晨的项目库</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2128;
+    --border: #30363d;
+    --border-hover: #484f58;
+    --fg: #e6edf3;
+    --fg-dim: #8b949e;
+    --fg-faint: #6e7681;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --ok: #3fb950;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 24px 72px; }
+
+  header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 40px; }
+  h1 {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  .lede { color: var(--fg-dim); margin: 0 0 18px; max-width: 62ch; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 11px;
+  }
+  .stat b { color: var(--fg); font-weight: 600; }
+
+  section { margin-bottom: 44px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  .slug {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 7px;
+  }
+  .count { font-family: var(--mono); font-size: 12px; color: var(--fg-faint); margin-left: auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color .15s ease, transform .15s ease, background .15s ease;
+  }
+  .card:hover { border-color: var(--border-hover); background: var(--panel-2); transform: translateY(-2px); }
+  .card.note { background: transparent; border-style: dashed; }
+  .card.note:hover { transform: none; background: transparent; border-color: var(--border); }
+  .card.note .desc { margin-bottom: 0; color: var(--fg-faint); font-size: 13px; }
+  .card.note .note-title { font-family: var(--mono); font-size: 12px; color: var(--fg-faint); letter-spacing: .04em; margin-bottom: 8px; }
+  .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .name { font-family: var(--mono); font-size: 14px; font-weight: 600; word-break: break-all; }
+  .state { font-size: 11px; color: var(--ok); border: 1px solid rgba(63,185,80,.35); border-radius: 999px; padding: 0 8px; margin-left: auto; white-space: nowrap; }
+  .state.cli { color: var(--fg-dim); border-color: var(--border); }
+  .desc { color: var(--fg-dim); font-size: 14px; margin: 0 0 12px; }
+  .result {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+    margin-top: auto;
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.btn, a.link {
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  a.btn { background: var(--accent-dim); color: #fff; border: 1px solid transparent; font-weight: 500; }
+  a.btn:hover { background: #388bfd; }
+  a.btn.ghost { background: transparent; color: var(--fg-dim); border: 1px solid var(--border); }
+  a.btn.ghost:hover { color: var(--fg); border-color: var(--border-hover); }
+  a.link { color: var(--fg-faint); padding: 5px 2px; }
+  a.link:hover { color: var(--accent); }
+
+  footer { border-top: 1px solid var(--border); padding-top: 20px; color: var(--fg-faint); font-size: 13px; }
+  footer a { color: var(--fg-dim); text-decoration: none; border-bottom: 1px solid var(--border); }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 36px 16px 48px; }
+    h1 { font-size: 22px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>晨的项目库</h1>
+    <p class="lede">陈乾源的开源项目合集。五个项目均可离线运行，每个目录提供源码、测试脚本、运行结果与真实截图，命令与指标记录在各自 README 中。</p>
+    <div class="stats">
+      <span class="stat"><b>5</b> 个项目</span>
+      <span class="stat"><b>3</b> 个分类</span>
+      <span class="stat"><b>MIT</b> 许可</span>
+      <span class="stat"><b>离线</b> 可运行</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <h2>网页应用</h2><span class="slug">web-app</span><span class="count">3</span>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-top"><span class="name">super-schedule</span><span class="state">持续维护</span></div>
+        <p class="desc">课程表 PWA。周视图与日视图、学期周次推算、PDF 课表解析、扫描件 OCR 兜底、本地存储与离线安装。</p>
+        <div class="result">结构检查 18/18 · PDF 导入 51/51 · 浏览器冒烟 17/17 · OCR 画布 10/10 · 扫描件 9/10 门课</div>
+        <div class="actions">
+          <a class="btn" href="projects/web-app/super-schedule/src/index.html">打开应用</a>
+          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/super-schedule">源码</a>
+          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/super-schedule/README.md">说明</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="name">sports-health-tracker</span><span class="state">持续维护</span></div>
+        <p class="desc">单文件运动健康追踪器。运动记录、饮食库、体重与 BMI、训练计划、动作图库、教练建议与篮球排球记分台，共八个主界面。</p>
+        <div class="result">13 条数据断言 · 64/64 渲染冒烟 · 零第三方依赖</div>
+        <div class="actions">
+          <a class="btn" href="projects/web-app/sports-health-tracker/src/sports-health.html">打开应用</a>
+          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/sports-health-tracker">源码</a>
+          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/sports-health-tracker/README.md">说明</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><span class="name">music-score-counter</span><span class="state">持续维护</span></div>
+        <p class="desc">音乐比赛计分器。录入专业分与民主分，计算音协均分与去极值综合均分，生成可复制、可打印的成绩表。</p>
+        <div class="result">五组样例出五行成绩表 · 18 条断言 · 390 视口八列零横向溢出</div>
+        <div class="actions">
+          <a class="btn" href="projects/web-app/music-score-counter/src/music-score-counter.html">打开应用</a>
+          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/music-score-counter">源码</a>
+          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/music-score-counter/README.md">说明</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>互动游戏</h2><span class="slug">game</span><span class="count">1</span>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-top"><span class="name">changzheng-faith-road</span><span class="state">可运行</span></div>
+        <p class="desc">单文件互动叙事游戏《长征：信仰之路》。450 关、每关 20 程，以史料情境选择题推进剧情，答完插入对白，通关给出引文卡。</p>
+        <div class="result">450 关 / 9000 程 / 450 张引文卡 / 368 个篇目 · 42 条结构断言 · 2252 项界面回归</div>
+        <div class="actions">
+          <a class="btn" href="projects/game/changzheng-faith-road/src/changzheng-faith-road.html">开始游戏</a>
+          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/game/changzheng-faith-road">源码</a>
+          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/game/changzheng-faith-road/README.md">说明</a>
+        </div>
+      </div>
+
+      <div class="card note">
+        <div class="note-title">分类说明</div>
+        <p class="desc">收录存在推进关系的玩法：剧情解锁、关卡递进、分数累积至结局。骨架是一套关卡或分支数据结构，外加负责播放与状态管理的运行时。判定标准见仓库 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>算法演示</h2><span class="slug">algorithm</span><span class="count">1</span>
+    </div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-top"><span class="name">travel-route-core</span><span class="state cli">命令行</span></div>
+        <p class="desc">旅行路线排序模块。最近邻贪心加 2-opt 优化景点顺序，按带权游标分日排程，对当天路线给出顺路度评分。无界面，由 Node 直接运行。</p>
+        <div class="result">17 个景点 134.3 km → 101.1 km（−24.7%）· 33 条断言</div>
+        <div class="actions">
+          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/algorithm/travel-route-core">源码</a>
+          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/algorithm/travel-route-core/README.md">运行说明</a>
+        </div>
+      </div>
+
+      <div class="card note">
+        <div class="note-title">分类说明</div>
+        <p class="desc">收录核心交付物为函数与指标的项目：路线优化、排序打分、调度排程、数据结构。此类项目无界面，通过 Node 命令运行并输出指标。判定标准见仓库 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>仓库地址 <a href="https://github.com/CQY007CQ/chen-project-hub">github.com/CQY007CQ/chen-project-hub</a>，目录规范见仓库根 README，全部代码以 MIT 许可发布。</p>
+    <p>页面本身不含外部资源；上方「打开应用」指向仓库内的单文件实现，离线副本下载后可直接运行。</p>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -10,6 +10,12 @@
 
 仓库分为三层：`TEMPLATE/` 提供新项目的初始结构，`projects/` 按六类存放已入库的项目，`scripts/` 与 GitHub Actions 负责维护规范一致性。各分类目录下均附一份 README，说明该分类的收录范围、现有项目与技术要点，可作为阅读入口。
 
+## 在线浏览
+
+仓库根目录的 `index.html` 是作品集导航页，按分类列出五个项目，每张卡片提供在线运行、源码目录与 README 三个入口。启用 GitHub Pages（Source 设为 `main` 分支根目录）后，访问 `https://cqy007cq.github.io/chen-project-hub/` 即可浏览，页面内的应用链接会直接运行仓库中的单文件实现。
+
+该页面不引用任何外部资源，本地双击打开同样可用，区别在于 `file://` 协议下 Service Worker 无法注册，`super-schedule` 的离线能力不生效，其余功能正常。
+
 ## 目录结构
 
 ```text
@@ -30,6 +36,7 @@ chen-project-hub/
 │  ├─ course/                    课程设计与实验代码
 │  ├─ tool/                      命令行脚本与轻界面工具
 │  └─ data/                      数据集整理与可视化
+├─ index.html                    作品集导航页，GitHub Pages 的入口
 ├─ CATEGORIES.md                 六个分类的收录标准与判定依据
 ├─ scripts/new-project.sh        按分类创建项目目录，接受两个参数
 ├─ scripts/gen-index.sh          由各项目 project.json 生成索引区块
