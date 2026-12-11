@@ -7,11 +7,13 @@
 const fs = require("fs");
 const path = require("path");
 const { parseLevels, summarize } = require("./lib/parse-levels.js");
+const { parseRefs } = require("./lib/parse-refs.js");
 
 const SRC = path.join(__dirname, "changzheng-faith-road.html");
 const src = fs.readFileSync(SRC, "utf8");
 const levels = parseLevels(src);
 const stats = summarize(levels);
+const refs = parseRefs(src);
 
 const beats = levels.reduce(
   (a, lv) => a + lv.rounds.filter((r) => r.hasBeat).reduce((b, r) => b + r.beatLines, 0),
@@ -33,6 +35,17 @@ console.log("总程数          " + stats.roundCount);
 console.log("剧情程          " + stats.storyRounds + "（每程至少两句对白，共 " + beats + " 句）");
 console.log("答题程          " + stats.quizRounds);
 console.log("选项总数        " + stats.choiceCount);
+console.log(
+  "引文卡          " +
+    refs.ids.length +
+    "（不同篇目 " +
+    refs.titles +
+    "，重复最多 " +
+    refs.maxTitle +
+    " " +
+    refs.maxRepeat +
+    " 次）"
+);
 console.log("剧情程正文      " + storyChars + " 字");
 console.log("每关程数        " + Object.keys(roundsPerLevel).map((k) => k + " 程 × " + roundsPerLevel[k] + " 关").join("，"));
 console.log("程数是否统一    " + (levels.every((l) => l.roundCount === 20) ? "是，统一 20 程/关" : "否"));

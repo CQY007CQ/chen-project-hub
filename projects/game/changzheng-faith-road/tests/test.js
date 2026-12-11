@@ -10,6 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 const { parseLevels, summarize } = require("../src/lib/parse-levels.js");
+const { parseRefs } = require("../src/lib/parse-refs.js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC_PATH = path.join(ROOT, "src", "changzheng-faith-road.html");
@@ -128,6 +129,23 @@ for (const [re, label] of secretPatterns) {
   const hit = src.match(re);
   ck(`没有${label}`, !hit, hit ? [...new Set(hit)].slice(0, 2).join(" ") : "");
 }
+
+console.log("\n[9] 引文卡与史实素材");
+const refs = parseRefs(src);
+ck("引文卡条数与关卡数一致", refs.ids.length === stats.levelCount, `${refs.ids.length} / ${stats.levelCount}`);
+const noRef = ids.filter((id) => !refs.byId[id]);
+ck("每关都有引文卡", noRef.length === 0, "缺 " + noRef.length + " 关：" + noRef.slice(0, 5).join(","));
+const incomplete = refs.ids.filter((id) => {
+  const r = refs.byId[id];
+  return !r.t || !r.s || !r.b || !r.n;
+});
+ck("每张卡都有篇名、来源、正文与笺注", incomplete.length === 0, "不全 " + incomplete.length + " 条");
+ck("不同篇目不少于 300 个", refs.titles >= 300, "实际 " + refs.titles + " 个");
+ck(
+  "单一篇目重复不超过 15 次",
+  refs.maxRepeat <= 15,
+  `最多是《${refs.maxTitle}》${refs.maxRepeat} 次`
+);
 
 console.log(`\n结果：通过 ${pass} 条，失败 ${fail} 条`);
 if (fail > 0) {
