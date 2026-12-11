@@ -4,11 +4,11 @@
 
 陈乾源的个人开源项目仓库，放课程作业、实验室项目和可复现的算法演示。仓库同时维护一份项目模板，新项目按模板整理后再放进来，保证别人拿到目录就能看懂、跑起来、验证结果。
 
-这个项目库最初是给实验室分享准备的。实验室要求每个项目都要有可公开的源码、完整说明、环境配置、运行结果和数据来源，所以我做了一份固定目录，把这几样东西的位置定死。以后不管是课程设计还是自己写的小工具，都按这个结构整理，省得每次重新想该写什么。
+仓库最初是为实验室分享整理的。实验室要求每个项目都能公开源码、写清环境与运行结果、交代数据来源，所以我把这几处位置固定下来，做成一份可复制的目录约定：`src/` 放源码，`data/` 放数据，`tests/` 放测试，`docs/images/` 放截图，README 按七个小节写。课程设计、实验和小工具都照这个填，不用每次重想结构。
 
 ## 怎么逛这个仓库
 
-仓库分三层：`TEMPLATE/` 是新项目的起点，`projects/` 按六类存放已经整理好的项目，`scripts/` 和 CI 负责把规范守住。想找项目直接进 `projects/` 下任意一个分类目录，每个分类都有一份自己的 README，写清这一类收什么、现在有哪几个项目、点进去各是什么，不用先回到首页再翻。
+仓库分三层：`TEMPLATE/` 是新项目的起点，`projects/` 按六类存放整理好的项目，`scripts/` 和 CI 守住规范。找项目直接进 `projects/` 下任一分类目录，每类自带一份 README，写明收录范围、现有项目和技术要点。
 
 ## 目录结构
 
@@ -40,17 +40,17 @@ chen-project-hub/
 
 ## 如何新增一个项目
 
-先在项目根目录运行 `bash scripts/new-project.sh <分类> <项目名>`，脚本会校验分类和项目名、确认全仓库没有同名目录，再把 `TEMPLATE/` 复制成 `projects/<分类>/<项目名>/`，把 `package.json` 里的占位名换成真实项目名，并生成一份 `project.json` 骨架。分类只有 `web-app`、`game`、`algorithm`、`course`、`tool`、`data` 六种，判定依据写在 `CATEGORIES.md` 里。模板里带了一个能跑的最小示例，创建完先进目录执行 `npm test` 确认环境正常，看到 5 条断言通过说明 Node 没问题，再把 `src/` 和 `tests/` 换成自己的内容。
+在仓库根目录运行 `bash scripts/new-project.sh <分类> <项目名>`，脚本校验分类枚举和命名正则、查全仓库有无同名目录，然后把 `TEMPLATE/` 复制成 `projects/<分类>/<项目名>/`，替换 `package.json` 里的占位名，生成 `project.json` 骨架。分类只有 `web-app`、`game`、`algorithm`、`course`、`tool`、`data` 六种，标准写在 `CATEGORIES.md`。模板自带一个能跑的最小示例，建完先 `npm test`，5 条断言通过说明 Node 环境没问题，再把 `src/` 和 `tests/` 换成真内容。
 
 然后按模板的 README 把七个章节填完：说明项目做什么，写清环境和真实运行命令，把运行结果的具体数字和至少一张真实截图放进来，写清数据和第三方代码的来源。填完跑 `node scripts/check-repo.mjs --only 项目名 --run`，它会检查必备文件和 README 小节、核对 README 里的截图路径是否真实存在、扫描密钥和明文密码，再执行项目的测试命令。
 
 ## 项目索引
 
-根 README 的项目表格不手写，来源是每个项目目录里的 `project.json`。跑 `bash scripts/gen-index.sh` 会扫描 `projects/<分类>/<项目名>/`，校验分类与目录一致、字段不为空，然后按固定分类顺序重写下面那个标记区块。两台机器同时加不同项目时，rebase 遇到这块冲突直接整段丢掉再重新生成，不要手工合并表格行。
+根 README 和六份分类 README 的项目表格都由脚本生成，数据源是各项目目录里的 `project.json`。`bash scripts/gen-index.sh` 扫描 `projects/<分类>/<项目名>/`，校验 `category` 与目录一致、七个字段非空，再按固定分类顺序重写标记区块；脚本幂等，连跑两次结果相同。两台机器同时加项目，rebase 撞到这块冲突就整段丢掉重新生成，别手工合并表格行。
 
 ## 仓库体检
 
-`node scripts/check-repo.mjs` 会遍历 `projects/` 下所有项目，输出每个项目的源码、测试、截图数量和不符合规范的地方。加 `--run` 会把每个项目的 `npm test` 也跑一遍，加 `--only 项目名` 只检查一个。有问题时退出码为 1，可以直接接进 CI。
+`node scripts/check-repo.mjs` 遍历 `projects/` 下所有项目，检查分类目录、命名正则、`project.json` 字段与目录一致性、README 小节、截图与相对链接是否落地、`package.json` 的 test 脚本、密钥与明文密码模式、单文件体积，跑完输出每项统计和不符项。加 `--run` 顺带执行各项目的 `npm test`，加 `--only 项目名` 只查一个。有问题退出码为 1，可直接接 CI。
 
 同一个检查也在 GitHub Actions 里跑：`.github/workflows/check.yml` 在每次推送和 PR 时执行结构检查和全部测试，所以合并前就能看到哪个项目没通过。
 
@@ -84,7 +84,7 @@ chen-project-hub/
 
 ## 体积与许可
 
-仓库目前跟踪的文件合计 52 MB，其中两块占大头：`super-schedule` 的 OCR 语言包 19 MB，`changzheng-faith-road` 的单文件 HTML 12 MB。两个文件都低于 GitHub 单文件 100 MB 的硬限制，所以直接入库；`check-repo.mjs` 会在单文件超过 20 MB 时提醒、超过 95 MB 时直接判不通过，避免推送后才发现被拒。以后再加这类第三方运行时，先看体积再决定是入库还是改成首次运行下载。
+被 git 跟踪的文件合计 52 MB，两块占大头：`super-schedule` 的 OCR 语言包 19 MB，`changzheng-faith-road` 的单文件 HTML 12 MB。两者都低于 GitHub 单文件 100 MB 硬限制，所以直接入库；`check-repo.mjs` 在单文件超 20 MB 时提醒、超 95 MB 判不通过，避免推送后才发现被拒。以后加同类第三方运行时，先看体积再决定入库还是改成首次运行下载。
 
 三个分类 `course`、`tool`、`data` 目前还没有项目，目录里各有一份分类说明，写清这一类收什么、第一个项目该怎么建，等真有项目放进去就行。`gen-index.sh` 会跳过空分类，不会在索引里留空标题。
 
