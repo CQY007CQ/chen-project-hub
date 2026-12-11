@@ -1,5 +1,5 @@
 {
-  "name": "travel-guide-route-core",
+  "name": "travel-route-core",
   "version": "1.0.0",
   "private": true,
   "description": "「晨的旅行助手」路线排序模块：最近邻贪心 + 2-opt、带权游标最近邻分日排程、顺路度评分",
@@ -11,7 +11,13 @@
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["travel", "route-optimization", "tsp", "2-opt", "wechat-miniprogram"],
+  "keywords": [
+    "travel",
+    "route-optimization",
+    "tsp",
+    "2-opt",
+    "wechat-miniprogram"
+  ],
   "license": "MIT",
   "dependencies": {}
 }

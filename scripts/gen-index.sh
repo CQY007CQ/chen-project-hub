@@ -67,7 +67,7 @@ for cat in sorted(os.listdir(projects_dir)):
             problems.append(f"projects/{cat}/{name}/project.json 字段为空：{', '.join(missing)}，未进索引")
             continue
         rows[cat].append(
-            f"| [{name}](projects/{cat}/{name}/) | {meta['summary']} | {meta['result']} |"
+            {"name": name, "summary": meta["summary"], "result": meta["result"]}
         )
 
 lines = []
@@ -78,7 +78,10 @@ for cat in ORDER:
     lines.append("")
     lines.append("| 项目 | 说明 | 运行结果 |")
     lines.append("| --- | --- | --- |")
-    lines.extend(rows[cat])
+    lines.extend(
+        f"| [{m['name']}](projects/{cat}/{m['name']}/) | {m['summary']} | {m['result']} |"
+        for m in rows[cat]
+    )
     lines.append("")
 
 block = "\n".join(lines).rstrip("\n") + "\n"
@@ -96,6 +99,40 @@ open(readme_path, "w", encoding="utf-8").write(new_readme)
 
 count = sum(len(v) for v in rows.values())
 print(f"已写入 {count} 个项目到 README.md 的索引区块")
+
+# 各分类目录里的 README 也带一份自己的清单区块，内容和根索引同源。
+cat_pattern = re.compile(
+    r"(<!-- BEGIN:CATEGORY_PROJECTS -->\n)(.*?)(<!-- END:CATEGORY_PROJECTS -->)",
+    re.S,
+)
+cat_written = 0
+for cat in ORDER:
+    readme_cat = os.path.join(projects_dir, cat, "README.md")
+    if not os.path.isfile(readme_cat):
+        problems.append(f"projects/{cat}/ 缺 README.md，分类目录说明为空")
+        continue
+    text_cat = open(readme_cat, encoding="utf-8").read()
+    if not cat_pattern.search(text_cat):
+        problems.append(f"projects/{cat}/README.md 里找不到 CATEGORY_PROJECTS 标记区块")
+        continue
+    if rows[cat]:
+        body = (
+            "| 项目 | 说明 | 运行结果 |\n| --- | --- | --- |\n"
+            + "\n".join(
+                f"| [{m['name']}]({m['name']}/) | {m['summary']} | {m['result']} |"
+                for m in rows[cat]
+            )
+            + "\n"
+        )
+    else:
+        body = "这个分类目前还没有项目。\n"
+    new_cat = cat_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_cat)
+    if new_cat != text_cat:
+        open(readme_cat, "w", encoding="utf-8").write(new_cat)
+        cat_written += 1
+
+print(f"已更新 {cat_written} 个分类 README 的清单区块")
+
 for p in problems:
     print("  提醒：" + p, file=sys.stderr)
 PY

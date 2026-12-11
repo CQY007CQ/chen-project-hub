@@ -220,6 +220,17 @@ for (const cat of fs.readdirSync(PROJECTS, { withFileTypes: true })) {
   }
 }
 
+// 分类目录说明：每个分类都要有一份带标记区块的 README，否则点进目录只有项目没有说明。
+const catIssues = [];
+for (const cat of CATEGORIES) {
+  const readmeCat = path.join(PROJECTS, cat, "README.md");
+  if (!fs.existsSync(readmeCat)) {
+    catIssues.push("projects/" + cat + "/ 缺 README.md，分类说明缺失");
+  } else if (!/<!-- BEGIN:CATEGORY_PROJECTS -->/.test(readIf(readmeCat))) {
+    catIssues.push("projects/" + cat + "/README.md 缺 CATEGORY_PROJECTS 标记区块");
+  }
+}
+
 const allNames = entries.filter((e) => e.name).map((e) => e.name);
 
 let selected = entries;
@@ -246,20 +257,33 @@ for (const e of selected) {
   for (const w of r.warns) console.log("    · " + w);
 }
 
-// 索引新鲜度：README 的标记区块必须与 project.json 现状一致。
+// 索引新鲜度：根 README 和各分类 README 的标记区块必须与 project.json 现状一致。
 // 只在全量检查时做，避免 --only 时误判。做法是先备份、跑生成脚本、比对，再还原，
 // 这样检查本身不会改动工作区。
 if (!only) {
-  const readmePath = path.join(ROOT, "README.md");
-  const before = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, "utf8") : "";
+  const readmes = [
+    path.join(ROOT, "README.md"),
+    ...CATEGORIES.map((c) => path.join(PROJECTS, c, "README.md")),
+  ];
+  const snapshot = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
+  const before = readmes.map(snapshot);
   const gen = spawnSync("bash", ["scripts/gen-index.sh"], { cwd: ROOT, encoding: "utf8" });
-  const after = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, "utf8") : "";
-  if (before !== after) {
+  const after = readmes.map(snapshot);
+  const stale = [];
+  readmes.forEach((p, i) => {
+    if (before[i] !== after[i]) stale.push(p);
+  });
+  if (stale.length) {
     failed++;
-    console.log("\n✗ 根 README 索引区块与 project.json 不一致，需要重新生成并提交");
+    console.log("\n✗ 索引区块与 project.json 不一致，需要重新生成并提交：" + stale.map(rel).join("、"));
     if (gen.stderr && gen.stderr.trim()) console.log("    " + gen.stderr.trim().split("\n")[0]);
-    fs.writeFileSync(readmePath, before);
+    stale.forEach((p) => fs.writeFileSync(p, before[readmes.indexOf(p)]));
   }
+}
+
+for (const i of catIssues) {
+  failed++;
+  console.log("✗ 分类目录  " + i);
 }
 
 console.log("\n结果：" + (selected.length - failed) + " 通过 / " + failed + " 未通过" + (warned ? "，" + warned + " 个有提醒" : ""));

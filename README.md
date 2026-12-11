@@ -4,6 +4,10 @@
 
 这个项目库最初是给实验室分享准备的。实验室要求每个项目都要有可公开的源码、完整说明、环境配置、运行结果和数据来源，所以我做了一份固定目录，把这几样东西的位置定死。以后不管是课程设计还是自己写的小工具，都按这个结构整理，省得每次重新想该写什么。
 
+## 怎么逛这个仓库
+
+仓库分三层：`TEMPLATE/` 是新项目的起点，`projects/` 按六类存放已经整理好的项目，`scripts/` 和 CI 负责把规范守住。想找项目直接进 `projects/` 下任意一个分类目录，每个分类都有一份自己的 README，写清这一类收什么、现在有哪几个项目、点进去各是什么，不用先回到首页再翻。
+
 ## 目录结构
 
 ```text
@@ -17,7 +21,7 @@ chen-project-hub/
 │  ├─ data/sample.json           示例数据
 │  ├─ tests/test.js              示例测试，5 条断言
 │  └─ docs/images/               运行截图
-├─ projects/                     已整理好的项目，按六类分目录
+├─ projects/                     已整理好的项目，按六类分目录，每类各带一份 README.md
 │  ├─ web-app/                   浏览器里直接跑的应用
 │  ├─ game/                      互动叙事与小游戏
 │  ├─ algorithm/                 算法演示与评分模型
@@ -61,7 +65,7 @@ chen-project-hub/
 | --- | --- | --- |
 | [music-score-counter](projects/web-app/music-score-counter/) | 单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表 | 五组样例数据出五行成绩表，18 条断言全过，390 视口八列零横向溢出 |
 | [sports-health-tracker](projects/web-app/sports-health-tracker/) | 单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面 | 13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖 |
-| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 结构检查 18/18、PDF 导入回归 41/41、浏览器冒烟 17/17、OCR 画布 10/10 字符、扫描件 PDF 解析出 9/10 门课 |
+| [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 结构检查 18/18、PDF 导入回归 51/51、浏览器冒烟 17/17、OCR 画布 10/10 字符、扫描件 PDF 解析 9/10 门课 |
 
 ### game · 互动游戏
 
@@ -80,6 +84,6 @@ chen-project-hub/
 
 仓库目前跟踪的文件合计 52 MB，其中两块占大头：`super-schedule` 的 OCR 语言包 19 MB，`changzheng-faith-road` 的单文件 HTML 12 MB。两个文件都低于 GitHub 单文件 100 MB 的硬限制，所以直接入库；`check-repo.mjs` 会在单文件超过 20 MB 时提醒、超过 95 MB 时直接判不通过，避免推送后才发现被拒。以后再加这类第三方运行时，先看体积再决定是入库还是改成首次运行下载。
 
-三个分类 `course`、`tool`、`data` 目前是空的，`gen-index.sh` 会跳过空分类，不会在索引里留空标题，等有项目再建目录即可。
+三个分类 `course`、`tool`、`data` 目前还没有项目，目录里各有一份分类说明，写清这一类收什么、第一个项目该怎么建，等真有项目放进去就行。`gen-index.sh` 会跳过空分类，不会在索引里留空标题。
 
 许可方面，仓库根目录一份 [MIT License](LICENSE) 覆盖所有项目，各项目 README 的「数据与开源许可」小节会写明这一点；第三方库的许可证在自己的 README 里单独说明，不并进仓库的 MIT。

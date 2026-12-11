@@ -13,7 +13,12 @@
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["health", "single-file", "offline", "pwa"],
+  "keywords": [
+    "health",
+    "single-file",
+    "offline",
+    "pwa"
+  ],
   "license": "MIT",
   "dependencies": {}
 }
