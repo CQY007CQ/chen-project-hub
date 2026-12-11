@@ -17,3 +17,13 @@ jobs:
         run: node scripts/check-repo.mjs
       - name: 运行各项目测试
         run: node scripts/check-repo.mjs --run
+      - name: 安装浏览器依赖（super-schedule 冒烟用）
+        working-directory: projects/web-app/super-schedule
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: 浏览器冒烟与 OCR 冒烟
+        working-directory: projects/web-app/super-schedule
+        run: |
+          npm run test:browser
+          npm run test:ocr
