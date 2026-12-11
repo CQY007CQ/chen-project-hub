@@ -1530,11 +1530,14 @@ function parsePdfToCourses(items) {
               课程名/周次所在格确实一个号码都没有。 */
         if (parsed.room && !/\d/.test(parsed.room)) {
           const colX = (headSlots.find((s) => s.day === day) || { sx: dayXs[0] }).sx;
-          const inCol = (it) => Math.abs(it.x - colX) <= colWidth * 0.9;
+          /* ⚠️ v42 关键修复：半宽必须取 0.5 列宽，不能取 0.9。
+             列宽 72pt 时 0.9×72=64.8，把紧邻的右列（中心距 72）也圈了进来，
+             「体育馆」那格于是吸到星期四的 A101。0.5 倍刚好切在本列边界内，
+             不会跨列；同列内的文字本来就以列心为中心，半列宽足够容纳。 */
+          const inCol = (it) => Math.abs(it.x - colX) <= colWidth * 0.5;
           const y0 = (lines[b.nameStart] || lines[b.mi]).y - 2;
           /* 下界取「本块最后一行」而不是「下一块首行」：until 指向的正是下一格的
-             课程名，用它当上界会把下一格整行算进本格（实测「体育馆」那格吸到
-             下一门课的 A101）。这里退到本块最后一条之前，留 2pt 余量。 */
+             课程名，用它当上界会把下一格整行算进本格。 */
           const lastIdx = Math.max(b.mi, until - 1);
           const y1 = lines[lastIdx] ? lines[lastIdx].y + 2 : Infinity;
           const row = body.filter((it) => it.y >= y0 && it.y <= y1 && inCol(it));

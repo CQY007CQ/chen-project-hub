@@ -252,7 +252,22 @@ function loadParsers() {
       !!hit, hit ? ('周次 ' + hit.weeks + ' 教室 ' + (hit.room || '空')) : '未解析出来');
     if (hit) {
       ok('  周次 = ' + e.weeks, String(hit.weeks) === e.weeks, '实际 ' + hit.weeks);
-      if (e.room) ok('  教室含 ' + e.room, String(hit.room || '').indexOf(e.room) > -1, '实际 ' + (hit.room || '空'));
+      if (e.room) {
+        ok('  教室含 ' + e.room, String(hit.room || '').indexOf(e.room) > -1, '实际 ' + (hit.room || '空'));
+        /* 只断言「含」是不够的：曾经「体育馆」那格被隔壁列的房间号污染成
+           「体育馆 A101」，仍然「含 A101」之外的任何检查都不会红。
+           这里再钉一条：教室字段里出现的每个房号必须属于本格预期的那个，
+           多出来的房号 = 串到了邻列。 */
+        const nums = String(hit.room || '').match(/[A-Za-z]?\d{3,4}[A-Za-z]?/g) || [];
+        const extra = nums.filter((n) => n.toUpperCase() !== e.room.toUpperCase());
+        ok('  教室不多出邻列的房号', extra.length === 0,
+          extra.length ? '多出 ' + extra.join(',') : 'ok');
+      } else {
+        /* 样本里「体育与健康」故意只写「体育馆」没有房号：
+           它必须原样保留，不能被补上任何房号。 */
+        ok('  教室为空房号时不被凭空补房号', !/[A-Za-z]?\d{3,4}/.test(String(hit.room || '')),
+          JSON.stringify(hit.room || '空'));
+      }
     }
   });
 
