@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: 脚本自测
+        run: bash scripts/self-test.sh
       - name: 结构检查
         run: node scripts/check-repo.mjs
       - name: 运行各项目测试

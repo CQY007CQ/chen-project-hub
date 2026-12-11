@@ -48,6 +48,8 @@ chen-project-hub/
 
 同一个检查也在 GitHub Actions 里跑：`.github/workflows/check.yml` 在每次推送和 PR 时执行结构检查和全部测试，所以合并前就能看到哪个项目没通过。
 
+三个工具脚本本身也有自测，跑 `bash scripts/self-test.sh` 会验证 `new-project.sh` 的参数校验和生成结果、`check-repo.mjs` 对合格与不合格项目的判定、`gen-index.sh` 连续执行两次结果一致。自测会临时建一个 `projects/tool/zz-selftest-<pid>/` 再删掉，不改动已入库项目。CI 里这一步放在结构检查之前，脚本改坏了会先报出来。
+
 ## 已有项目
 
 下面这张表由 `scripts/gen-index.sh` 从每个项目的 `project.json` 生成，按分类分组，不要手改区块里的内容。新增或修改项目后跑一次脚本即可。
