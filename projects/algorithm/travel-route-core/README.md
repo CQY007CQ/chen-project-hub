@@ -104,7 +104,7 @@ D7（一日游）八达岭长城    5.0 h   往返约 120.0 km
 
 ## 数据与开源许可
 
-代码随仓库根目录的 [MIT License](../../LICENSE) 发布。`src/data/beijing-spots.json` 的 17 条坐标取自本项目自建的离线坐标库（项目里的 `SPOT_COORDS`），`approx: false` 表示景点本体坐标，不是城心近似，没有从第三方数据集下载，也没有用需要授权的地理数据。本目录不涉及模型训练和推理，没有模型文件，全部是手写的排序和评分逻辑。代码只用了 Node.js 内置模块 `fs` 和 `path`，没有引入第三方库，也没有从别处拷来的算法实现，算法从本组项目的 `utils/planner.js` 和 `utils/travel.js` 移植过来。
+代码随仓库根目录的 [MIT License](../../../LICENSE) 发布。`src/data/beijing-spots.json` 的 17 条坐标取自本项目自建的离线坐标库（项目里的 `SPOT_COORDS`），`approx: false` 表示景点本体坐标，不是城心近似，没有从第三方数据集下载，也没有用需要授权的地理数据。本目录不涉及模型训练和推理，没有模型文件，全部是手写的排序和评分逻辑。代码只用了 Node.js 内置模块 `fs` 和 `path`，没有引入第三方库，也没有从别处拷来的算法实现，算法从本组项目的 `utils/planner.js` 和 `utils/travel.js` 移植过来。
 
 地图底图方面，小程序用微信原生 `map` 组件，网页版用高德地图 JS API，遵循高德开放平台的服务条款。本仓库不含任何高德 Key、云开发环境 ID 或后端凭据，克隆下来不用配置就能跑。三张截图是从我们自己开发的产品里截的，没有第三方素材。想在线看完整产品可以打开网页版 <https://travel-guide-web-15680.app.workbuddy.host/?sharecode=GNIS3D26NE>，链接失效时以本目录的 demo 输出为准。
 

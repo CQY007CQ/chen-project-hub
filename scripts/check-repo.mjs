@@ -114,6 +114,14 @@ function checkProject(cat, name, allNames) {
       if (/^https?:/.test(target)) continue;
       if (!fs.existsSync(path.join(dir, target))) issues.push("README 引用的图片不存在：" + target);
     }
+    // 普通相对链接同样要真实存在，分类目录调整后最容易在这里留下坏链
+    for (const m of text.matchAll(/(?<!!)\[[^\]]*\]\(([^)]+)\)/g)) {
+      let target = m[1].trim();
+      if (/^(https?:|#|mailto:)/.test(target)) continue;
+      target = target.split("#")[0];
+      if (!target) continue;
+      if (!fs.existsSync(path.join(dir, target))) issues.push("README 的相对链接指向不存在的文件：" + target);
+    }
   }
 
   const srcFiles = listFiles(path.join(dir, "src")).filter((f) => !f.endsWith(".gitkeep"));
@@ -236,6 +244,22 @@ for (const e of selected) {
   );
   for (const i of r.issues) console.log("    ✗ " + i);
   for (const w of r.warns) console.log("    · " + w);
+}
+
+// 索引新鲜度：README 的标记区块必须与 project.json 现状一致。
+// 只在全量检查时做，避免 --only 时误判。做法是先备份、跑生成脚本、比对，再还原，
+// 这样检查本身不会改动工作区。
+if (!only) {
+  const readmePath = path.join(ROOT, "README.md");
+  const before = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, "utf8") : "";
+  const gen = spawnSync("bash", ["scripts/gen-index.sh"], { cwd: ROOT, encoding: "utf8" });
+  const after = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, "utf8") : "";
+  if (before !== after) {
+    failed++;
+    console.log("\n✗ 根 README 索引区块与 project.json 不一致，需要重新生成并提交");
+    if (gen.stderr && gen.stderr.trim()) console.log("    " + gen.stderr.trim().split("\n")[0]);
+    fs.writeFileSync(readmePath, before);
+  }
 }
 
 console.log("\n结果：" + (selected.length - failed) + " 通过 / " + failed + " 未通过" + (warned ? "，" + warned + " 个有提醒" : ""));
