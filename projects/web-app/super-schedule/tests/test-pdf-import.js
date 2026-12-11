@@ -206,7 +206,7 @@ function loadParsers() {
     if (seen.has(n)) return;
     try { chunks.push(pick(n)); seen.add(n); } catch (e) { /* 该版本没有此函数就跳过 */ }
   });
-  const code = chunks.join('\n') + '\n;({parsePdfToCourses, parseDenseCell, parseWeeks, hasPeriodMark});';
+  const code = chunks.join('\n') + '\n;({parsePdfToCourses, parseDenseCell, parseWeeks, hasPeriodMark, weeksToText});';
   const sandbox = {
     console,
     parseNotes: [],
@@ -260,6 +260,12 @@ function loadParsers() {
   ok('1-8,10-16 解析为 15 周', P.parseWeeks('1-8,10-16').size === 15, P.parseWeeks('1-8,10-16').size + ' 周');
   ok('1-16单 只取单周（8 周）', [...P.parseWeeks('1-16单')].every((w) => w % 2 === 1), [...P.parseWeeks('1-16单')].join(','));
   ok('「（3-4节）」被识别为节次标记', !!P.hasPeriodMark('（3-4节）'), 'ok');
+  const even = [...P.parseWeeks('2-16双')];
+  ok('2-16双 只取双周（8 周）', even.length === 8 && even.every((w) => w % 2 === 0), even.join(','));
+  const oddText = [...P.parseWeeks('1-16单周')];
+  ok('1-16单周 带后缀也认（8 周）', oddText.length === 8 && oddText.every((w) => w % 2 === 1), oddText.join(','));
+  ok('3-17 解析为 15 周', P.parseWeeks('3-17').size === 15, P.parseWeeks('3-17').size + ' 周');
+  ok('周次集合回写成紧凑文本', P.weeksToText(P.parseWeeks('1-8,10-16')) === '1-8,10-16', P.weeksToText(P.parseWeeks('1-8,10-16')));
 
   console.log('\nPDF 导入链路: PASS ' + pass + ' / FAIL ' + fail);
   process.exit(fail === 0 ? 0 : 1);

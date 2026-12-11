@@ -10,6 +10,7 @@
     "test:static": "node tests/test.js",
     "test:pdf": "node tests/test-pdf-import.js",
     "test:browser": "node tests/smoke-browser.js",
+    "test:ocr": "node tests/smoke-ocr.js",
     "shots": "node tests/smoke-browser.js --shots"
   },
   "engines": {

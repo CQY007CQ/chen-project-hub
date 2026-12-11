@@ -53,12 +53,13 @@ super-schedule/
 │  └─ README.md                  数据说明，本项目不附带课表数据集
 ├─ tests/
 │  ├─ test.js                    结构与合规检查，18 条断言，零第三方依赖
-│  ├─ test-pdf-import.js         PDF 导入回归，37 条断言，直接用 src/vendor 里的 pdf.js
+│  ├─ test-pdf-import.js         PDF 导入回归，41 条断言，直接用 src/vendor 里的 pdf.js
 │  ├─ make-sample-pdf.py        生成合成课表 PDF 固件的脚本，只用标准库
 │  ├─ fixtures/
 │  │  └─ sample-schedule.pdf     合成课表样本，10 门虚构课程
 │  ├─ serve.js                   静态服务器，托管 src/ 供预览
-│  └─ smoke-browser.js           浏览器冒烟 17 项，同时负责生成截图
+│  ├─ smoke-browser.js           浏览器冒烟 17 项，同时负责生成截图
+│  └─ smoke-ocr.js               OCR 兜底冒烟：画布出字交给 Tesseract 识别
 ├─ docs/images/
 │  ├─ first-run-empty.png        首次打开的空状态
 │  ├─ week-view.png              周课表
@@ -94,6 +95,9 @@ npm install
 npx playwright install chromium
 npm run test:browser
 
+# OCR 兜底链路（同样需要浏览器，跑一次 1 秒内）
+npm run test:ocr
+
 # 重新生成 docs/images/ 里的截图
 npm run shots
 ```
@@ -115,14 +119,15 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 
 ## 运行结果
 
-结构检查 18 条断言全部通过，覆盖文件完整性、三个文件的 JS 语法、版本号一致性、Service Worker 缓存清单、第三方资源体积、节次与配色等常量规模，以及分享码、真实课程、教师姓名、凭证等红线扫描。PDF 导入回归 37 条断言全部通过，用一份自制样本 PDF 走完解析、周次换算和节次识别的边界写法，样本能解析出 10 门课。浏览器冒烟在同一份代码上跑 17 项，从空状态开始，加载示例课表、切周视图与日视图、开加课弹层、刷新验证数据仍在，最后把仓库里的样本 PDF 真实上传一遍，等预览列表出现 10 行再收尾，全部通过，控制台没有报错也没有 404 资源。
+结构检查 18 条断言全部通过，覆盖文件完整性、三个文件的 JS 语法、版本号一致性、Service Worker 缓存清单、第三方资源体积、节次与配色等常量规模，以及分享码、真实课程、教师姓名、凭证等红线扫描。PDF 导入回归 41 条断言全部通过，用一份自制样本 PDF 走完解析、周次换算和节次识别的边界写法，样本能解析出 10 门课。浏览器冒烟在同一份代码上跑 17 项，从空状态开始，加载示例课表、切周视图与日视图、开加课弹层、刷新验证数据仍在，最后把仓库里的样本 PDF 真实上传一遍，等预览列表出现 10 行再收尾，全部通过，控制台没有报错也没有 404 资源。
 
 | 输入 | 输出 | 指标 |
 | --- | --- | --- |
 | `npm test` | 结构检查 | 18 / 18 通过 |
-| `node tests/test-pdf-import.js` | PDF 导入回归 | 37 / 37 通过，样本解析出 10 门课 |
+| `node tests/test-pdf-import.js` | PDF 导入回归 | 41 / 41 通过，样本解析出 10 门课 |
 | `npm run test:browser` | 浏览器冒烟 | 17 / 17 通过，零 JS 报错、零 404 |
 | 上传 `tests/fixtures/sample-schedule.pdf` | 解析预览 | 10 行待确认记录，字段可直接改 |
+| `npm run test:ocr` | OCR 兜底链路 | 10 / 10 字符命中，合计约 0.6 秒（实测 570–586 ms） |
 | 载入示例课表 | 周视图渲染 | 18 门课，覆盖 5 个星期，2 门非本周课置灰 |
 | 点周三日期 | 日视图渲染 | 当天 4 门课，按 1-2、3-4、5-6、7-8 节排开 |
 | 刷新页面 | 本地存储恢复 | 18 门课与视图状态全部保留 |
@@ -168,7 +173,7 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 
 项目不附带课程表数据集。课表内容由使用者自己录入或从自己的课表 PDF 导入，存在浏览器 localStorage 的 `super-schedule-v1` 键里，不上传、不联网、不写服务器。作者的真实课表、教师姓名和上课教室都不在仓库里，代码里那段示例课表是虚构课程，只用来演示界面和截图。仓库里唯一的课表 PDF 是 `tests/fixtures/sample-schedule.pdf`，由 `tests/make-sample-pdf.py` 生成，课程名、教师、教室全是虚构的，只用来给解析链路做回归固件，不代表真实课表的排版难度。真实课表属于个人信息，不放进仓库。
 
-项目不使用模型，也不涉及训练。解析全部是本地规则：PDF 文本层用 pdf.js 抽文字，再按行聚类、词典匹配、正则识别周次与教室号；扫描件走 Tesseract 的中文 LSTM 模型做 OCR 兜底，模型文件随仓库提供，不做任何微调。
+项目不使用模型，也不涉及训练。解析全部是本地规则：PDF 文本层用 pdf.js 抽文字，再按行聚类、词典匹配、正则识别周次与教室号；扫描件走 Tesseract 的中文 LSTM 模型做 OCR 兜底，模型文件随仓库提供，不做任何微调；`npm run test:ocr` 会在浏览器里画一张已知文字的画布交给同一套配置识别，用来确认 worker、WASM 和中文语言包都还能正常加载。
 
 第三方代码放在 `src/vendor/`，来源和许可如下，逐文件的版本号与下载出处写在同目录的 `SOURCES.md` 里。pdf.js 3.11.174 来自 Mozilla 的 pdf.js 项目，Apache-2.0 许可，可商用，保留原始版权声明。Tesseract.js 5.1.1 及其 WASM 核心来自 tesseract.js 项目，Apache-2.0 许可。中文识别模型 `chi_sim.traineddata.gz` 来自 tessdata_fast 仓库，Apache-2.0 许可。这些库都只做运行时调用，没有修改源码，也没有二次分发修改版。Apache 2.0 全文随仓库放在 `src/vendor/LICENSE-APACHE-2.0.txt`，原文取自 Apache 基金会官方地址，分发时保留该文本与原库的版权声明即可。项目自身的代码用 MIT 许可，见仓库根目录的 `LICENSE`，可以自由学习、修改和再分发。
 
@@ -177,7 +182,6 @@ CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm
 ## 后续计划
 
 - [ ] 把解析器从「按行聚类」升级到按表格坐标聚类，改善多栏课表把相邻课程串行的概率
-- [ ] 补一条 OCR 兜底的自动化用例，现在只验证过带文本层的 PDF，扫描件那条路径没有回归
-- [ ] 增加单双周混合写法的解析用例，覆盖 `1-16单周`、`2-16双周`、`3-17` 这些常见教务写法
+- [ ] 用一张真正的扫描件 PDF 跑通 OCR 解析到课程的整条链路，现在只验证了 Tesseract 能识别画布文字
 - [ ] 给日视图补一个「今天剩余课程」的小组件，方便在首页直接看下一节课
 - [ ] 把浏览器冒烟接进 CI，用 Playwright 的 headless shell 跑，避免每次提交都依赖本机 Chrome
