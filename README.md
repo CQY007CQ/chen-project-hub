@@ -1,5 +1,7 @@
 # 晨的项目库
 
+[![check](https://github.com/CQY007CQ/chen-project-hub/actions/workflows/check.yml/badge.svg)](https://github.com/CQY007CQ/chen-project-hub/actions/workflows/check.yml)
+
 陈乾源的个人开源项目仓库，放课程作业、实验室项目和可复现的算法演示。仓库同时维护一份项目模板，新项目按模板整理后再放进来，保证别人拿到目录就能看懂、跑起来、验证结果。
 
 这个项目库最初是给实验室分享准备的。实验室要求每个项目都要有可公开的源码、完整说明、环境配置、运行结果和数据来源，所以我做了一份固定目录，把这几样东西的位置定死。以后不管是课程设计还是自己写的小工具，都按这个结构整理，省得每次重新想该写什么。
