@@ -74,6 +74,7 @@ for cat in sorted(os.listdir(projects_dir)):
                 "summary": meta["summary"],
                 "result": meta["result"],
                 "entry": str(meta.get("entry", "")),
+                "repo": str(meta.get("repo", "")),
             }
         )
 
@@ -86,7 +87,7 @@ for cat in ORDER:
     lines.append("| 项目 | 说明 | 运行结果 |")
     lines.append("| --- | --- | --- |")
     lines.extend(
-        f"| [{m['name']}](projects/{cat}/{m['name']}/) | {m['summary']} | {m['result']} |"
+        f"| [{m['name']}]({m['repo'] if m['repo'] else 'projects/' + cat + '/' + m['name'] + '/'}) | {m['summary']} | {m['result']} |"
         for m in rows[cat]
     )
     lines.append("")
@@ -126,7 +127,7 @@ for cat in ORDER:
         body = (
             "| 项目 | 说明 | 运行结果 |\n| --- | --- | --- |\n"
             + "\n".join(
-                f"| [{m['name']}]({m['name']}/) | {m['summary']} | {m['result']} |"
+                f"| [{m['name']}]({m['repo'] if m['repo'] else m['name'] + '/'}) | {m['summary']} | {m['result']} |"
                 for m in rows[cat]
             )
             + "\n"
@@ -187,10 +188,12 @@ for cat in ORDER:
         if online:
             landing.append('        <a class="btn" href="projects/%s/%s/%s">打开应用</a>'
                            % (cat, m["name"], entry))
-        landing.append('        <a class="btn ghost" href="%s/tree/main/projects/%s/%s">源码</a>'
-                       % (GITHUB, cat, m["name"]))
-        landing.append('        <a class="link" href="%s/blob/main/projects/%s/%s/README.md">%s</a>'
-                       % (GITHUB, cat, m["name"], "运行说明" if not online else "说明"))
+        repo = m["repo"]
+        src = repo if repo else "%s/tree/main/projects/%s/%s" % (GITHUB, cat, m["name"])
+        doc = (repo + "/blob/main/README.md") if repo else "%s/blob/main/projects/%s/%s/README.md" % (GITHUB, cat, m["name"])
+        landing.append('        <a class="btn ghost" href="%s">源码</a>' % src)
+        landing.append('        <a class="link" href="%s">%s</a>'
+                       % (doc, "运行说明" if not online else "说明"))
         landing.append('      </div>')
         landing.append('    </div>')
     landing.append('  </div>')
