@@ -5,5 +5,6 @@
   "result": "allcheck 3164 项断言通过、61 个回归步骤，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内",
   "entry": "app.js",
   "test": "./allcheck.sh",
-  "updated": "2026-12-12"
+  "updated": "2026-12-12",
+  "repo": "https://github.com/CQY007CQ/travel-guide-mini"
 }

@@ -5,5 +5,6 @@
   "result": "五组样例数据出五行成绩表，18 条断言全过，390 视口八列零横向溢出",
   "entry": "src/music-score-counter.html",
   "test": "node tests/test.js",
-  "updated": "2026-12-11"
+  "updated": "2026-12-11",
+  "repo": "https://github.com/CQY007CQ/music-score-counter"
 }

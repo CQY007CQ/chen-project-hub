@@ -11,9 +11,9 @@
 <!-- BEGIN:CATEGORY_PROJECTS -->
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
-| [travel-guide-mini](travel-guide-mini/) | 微信原生小程序旅行攻略生成器，主包五个分包，端上行程排序、分日排程与顺路度评分 | allcheck 3164 项断言通过、61 个回归步骤，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内 |
+| [travel-guide-mini](https://github.com/CQY007CQ/travel-guide-mini) | 微信原生小程序旅行攻略生成器，主包五个分包，端上行程排序、分日排程与顺路度评分 | allcheck 3164 项断言通过、61 个回归步骤，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内 |
 <!-- END:CATEGORY_PROJECTS -->
 
 ## 新增项目
 
-新项目在仓库根目录通过 `bash scripts/new-project.sh miniprogram <项目名>` 创建，脚本生成目录与 `project.json` 骨架；完成 README 后执行一次 `bash scripts/gen-index.sh`，本目录与根 README 的索引同步更新。分类标准见仓库根目录的 `CATEGORIES.md`。
+在仓库根目录执行 `bash scripts/new-project.sh miniprogram <项目名> <独立仓库地址>` 完成登记，脚本只创建 `project.json` 骨架。源码与测试放在独立仓库，从 `TEMPLATE/` 复制初始结构；填好元数据后执行 `bash scripts/gen-index.sh`，本目录与根 README 的索引同步更新。分类标准见仓库根目录的 `CATEGORIES.md`。

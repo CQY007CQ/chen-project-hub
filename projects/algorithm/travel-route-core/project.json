@@ -5,5 +5,6 @@
   "result": "17 个景点，134.3 km 优化到 101.1 km，33 条断言全过",
   "entry": "src/route_demo.js",
   "test": "node tests/test_route.js",
-  "updated": "2026-12-11"
+  "updated": "2026-12-11",
+  "repo": "https://github.com/CQY007CQ/travel-route-core"
 }

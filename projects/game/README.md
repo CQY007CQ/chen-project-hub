@@ -11,9 +11,9 @@
 <!-- BEGIN:CATEGORY_PROJECTS -->
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
-| [changzheng-faith-road](changzheng-faith-road/) | 零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白 | 450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过 |
+| [changzheng-faith-road](https://github.com/CQY007CQ/changzheng-faith-road) | 零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白 | 450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过 |
 <!-- END:CATEGORY_PROJECTS -->
 
 ## 新增项目
 
-新项目在仓库根目录通过 `bash scripts/new-project.sh game <项目名>` 创建，脚本生成目录与 `project.json` 骨架；完成 README 后执行一次 `bash scripts/gen-index.sh`，本目录与根 README 的索引同步更新。分类标准见仓库根目录的 `CATEGORIES.md`。
+在仓库根目录执行 `bash scripts/new-project.sh game <项目名> <独立仓库地址>` 完成登记，脚本只创建 `project.json` 骨架。源码与测试放在独立仓库，从 `TEMPLATE/` 复制初始结构；填好元数据后执行 `bash scripts/gen-index.sh`，本目录与根 README 的索引同步更新。分类标准见仓库根目录的 `CATEGORIES.md`。

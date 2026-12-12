@@ -40,4 +40,4 @@
 
 ## 自动校验
 
-- [ ] 已运行 `node scripts/check-repo.mjs --only <项目名> --run`，没有 ✗ 项
+- [ ] 独立仓库里 `npm test` 通过，总库里 `node scripts/check-repo.mjs --only <项目名>` 没有 ✗ 项

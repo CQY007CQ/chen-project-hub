@@ -186,8 +186,15 @@ for cat in ORDER:
         landing.append('      <div class="result">%s</div>' % html.escape(m["result"]))
         landing.append('      <div class="actions">')
         if online:
-            landing.append('        <a class="btn" href="projects/%s/%s/%s">打开应用</a>'
-                           % (cat, m["name"], entry))
+            if m["repo"]:
+                repo_slug = m["repo"].rstrip("/").split("/")[-1]
+                owner = m["repo"].rstrip("/").split("/")[-2]
+                live = "https://%s.github.io/%s/%s" % (owner, repo_slug, entry)
+                tip = "打开应用（独立仓库 Pages）"
+            else:
+                live = "projects/%s/%s/%s" % (cat, m["name"], entry)
+                tip = "打开应用"
+            landing.append('        <a class="btn" href="%s">%s</a>' % (live, tip))
         repo = m["repo"]
         src = repo if repo else "%s/tree/main/projects/%s/%s" % (GITHUB, cat, m["name"])
         doc = (repo + "/blob/main/README.md") if repo else "%s/blob/main/projects/%s/%s/README.md" % (GITHUB, cat, m["name"])

@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# 从 TEMPLATE 创建一个新项目目录。
-# 用法：bash scripts/new-project.sh <分类> <项目名>
-# 例如：bash scripts/new-project.sh web-app music-score-counter
-set -euo pipefail
+# 在总库登记一个新项目。总库只存目录元数据，源码与测试放在独立仓库。
+# 用法：bash scripts/new-project.sh <分类> <项目名> <独立仓库地址>
+# 例如：bash scripts/new-project.sh web-app my-tool https://github.com/CQY007CQ/my-tool
+set -eo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CATEGORIES="web-app miniprogram game algorithm course tool data"
 
 usage() {
-  echo "用法：bash scripts/new-project.sh <分类> <项目名>" >&2
+  echo "用法：bash scripts/new-project.sh <分类> <项目名> <独立仓库地址>" >&2
   echo "可选分类：$CATEGORIES" >&2
-  echo "例如：bash scripts/new-project.sh web-app music-score-counter" >&2
+  echo "例如：bash scripts/new-project.sh web-app my-tool https://github.com/CQY007CQ/my-tool" >&2
+  echo "总库只登记元数据；源码、测试、截图放在独立仓库。" >&2
 }
 
 CAT="${1:-}"
 NAME="${2:-}"
+REPO="${3:-}"
 
 if [ -z "$CAT" ] || [ -z "$NAME" ]; then
   if [ -n "$CAT" ] && [ -z "$NAME" ]; then
@@ -39,6 +41,13 @@ if ! printf '%s' "$NAME" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
   exit 1
 fi
 
+if [ -z "$REPO" ]; then
+  REPO="https://github.com/CQY007CQ/$NAME"
+elif ! printf '%s' "$REPO" | grep -Eq '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?$'; then
+  echo "错误：仓库地址应为 https://github.com/<owner>/<repo>。" >&2
+  exit 1
+fi
+
 # 全仓库唯一：不同分类下也不允许重名
 EXISTING="$(find "$ROOT/projects" -maxdepth 2 -type d -name "$NAME" -print 2>/dev/null || true)"
 if [ -n "$EXISTING" ]; then
@@ -53,19 +62,7 @@ if [ -e "$DEST" ]; then
   exit 1
 fi
 
-mkdir -p "$ROOT/projects/$CAT"
-mkdir -p "$DEST"
-for item in README.md PROJECT_CHECKLIST.md package.json src data tests docs; do
-  cp -R "$ROOT/TEMPLATE/$item" "$DEST/$item"
-done
-
-# 把模板里的占位名换成真实项目名，省得后面忘记改
-if [ -f "$DEST/package.json" ]; then
-  sed -i '' "s/\"name\": \"project-name\"/\"name\": \"$NAME\"/" "$DEST/package.json" 2>/dev/null \
-    || sed -i "s/\"name\": \"project-name\"/\"name\": \"$NAME\"/" "$DEST/package.json"
-fi
-
-# 生成 project.json 骨架，字段留空由作者填，category 直接写对
+mkdir -p "$ROOT/projects/$CAT" "$DEST"
 cat > "$DEST/project.json" <<JSON
 {
   "name": "$NAME",
@@ -73,14 +70,12 @@ cat > "$DEST/project.json" <<JSON
   "summary": "",
   "result": "",
   "entry": "",
-  "test": "node tests/test.js",
-  "updated": "$(date +%Y-%m-%d)"
+  "test": "",
+  "updated": "$(date +%Y-%m-%d)",
+  "repo": "$REPO"
 }
 JSON
 
-echo "已创建 $DEST"
-echo "模板自带一个能跑的最小示例，先确认环境没问题："
-echo "  cd $DEST && npm test"
-echo ""
-echo "下一步：替换 src/ 和 tests/ 里的示例代码，填好 project.json 与 README 七个章节，再对照 PROJECT_CHECKLIST.md 核对。"
-echo "提交前跑：node scripts/check-repo.mjs --only $NAME --run"
+echo "已登记 $DEST"
+echo "下一步：建好独立仓库 $REPO，按 TEMPLATE/ 整理源码与测试，然后把 summary/result/entry/test 填进 project.json。"
+echo "填完跑：bash scripts/gen-index.sh && node scripts/check-repo.mjs --only $NAME"

@@ -32,7 +32,7 @@ find projects -maxdepth 2 -type d -name '<项目名>'
 
 ## 每个项目自带的 project.json
 
-项目目录根部放一份 `project.json`，根 README 的项目索引由 `scripts/gen-index.sh` 从这份文件生成，不手写表格行。字段固定为：
+总库的 `projects/<分类>/<项目名>/` 只放一份 `project.json`，源码与测试在 `repo` 指向的独立仓库。根 README、分类 README 与导航页的索引由 `scripts/gen-index.sh` 从这份文件生成，不手写表格行。字段固定为：
 
 ```json
 {
@@ -42,8 +42,9 @@ find projects -maxdepth 2 -type d -name '<项目名>'
   "result": "一句话写真实运行结果，带数字",
   "entry": "src/music-score-counter.html",
   "test": "node tests/test.js",
-  "updated": "2026-12-11"
+  "updated": "2026-12-11",
+  "repo": "https://github.com/CQY007CQ/music-score-counter"
 }
 ```
 
-`category` 必须与所在分类目录一致，`test` 必须是真能跑的命令，`result` 里的数字必须与 README 运行结果一致。
+`category` 必须与所在分类目录一致，`repo` 必须是独立仓库地址且仓库名与目录名相同，`test` 记录独立仓库里的测试命令，`result` 里的数字必须与该仓库 README 的运行结果一致。

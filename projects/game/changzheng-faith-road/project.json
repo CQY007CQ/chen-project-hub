@@ -5,5 +5,6 @@
   "result": "450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过",
   "entry": "src/changzheng-faith-road.html",
   "test": "node tests/test.js",
-  "updated": "2026-12-11"
+  "updated": "2026-12-11",
+  "repo": "https://github.com/CQY007CQ/changzheng-faith-road"
 }

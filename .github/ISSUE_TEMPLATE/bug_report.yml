@@ -17,8 +17,8 @@ body:
       label: 复现步骤
       description: 从 README 的哪条命令开始，做了哪些操作
       placeholder: |
-        1. cd projects/web-app/super-schedule
-        2. npm test
+        1. git clone https://github.com/CQY007CQ/super-schedule
+        2. cd super-schedule && npm test
         3. 点设置页的 PDF 导入
     validations:
       required: true
