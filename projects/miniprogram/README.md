@@ -11,7 +11,7 @@
 <!-- BEGIN:CATEGORY_PROJECTS -->
 | 项目 | 说明 | 运行结果 |
 | --- | --- | --- |
-| [travel-guide-mini](travel-guide-mini/) | 微信原生小程序旅行攻略生成器，主包五个分包，端上行程排序、分日排程与顺路度评分 | allcheck 3129 项通过，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内 |
+| [travel-guide-mini](travel-guide-mini/) | 微信原生小程序旅行攻略生成器，主包五个分包，端上行程排序、分日排程与顺路度评分 | allcheck 3164 项断言通过、61 个回归步骤，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内 |
 <!-- END:CATEGORY_PROJECTS -->
 
 ## 新增项目
