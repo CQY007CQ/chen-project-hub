@@ -1,10 +1,11 @@
 # 项目分类
 
-仓库里的项目统一放在 `projects/<分类>/<项目名>/` 下面，分类只有下面六种。不允许临时发明新分类，也不允许把项目直接放在 `projects/` 根下。
+仓库里的项目统一放在 `projects/<分类>/<项目名>/` 下面，分类只有下面七种。不允许临时发明新分类，也不允许把项目直接放在 `projects/` 根下。
 
 | 分类目录 | 收录什么 | 典型判断依据 |
 | --- | --- | --- |
 | [`web-app`](projects/web-app/) | 能直接在浏览器里跑的应用，含单文件 HTML 工具和 PWA | 有 `index.html` 或单文件 HTML，主要内容是界面与交互 |
+| [`miniprogram`](projects/miniprogram/) | 微信小程序原生项目，含页面、分包与 Node 工具链 | 有 `app.json`、`project.config.json` 和 `pages/` |
 | [`game`](projects/game/) | 互动叙事、小游戏、可视化玩法 | 有剧情、关卡、积分循环 |
 | [`algorithm`](projects/algorithm/) | 算法与数据结构演示、路线优化、评分模型 | 核心是可测的函数与断言，输出数字指标 |
 | [`course`](projects/course/) | 课程设计、实验报告配套代码 | 有课程名或实验编号 |

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "生成攻略",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

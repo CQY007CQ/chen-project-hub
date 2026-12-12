@@ -39,7 +39,7 @@ chen-project-hub/
 │  ├─ tool/                      命令行脚本与轻界面工具
 │  └─ data/                      数据集整理与可视化
 ├─ index.html                    作品集导航页，GitHub Pages 的入口
-├─ CATEGORIES.md                 六个分类的收录标准与判定依据
+├─ CATEGORIES.md                 七个分类的收录标准与判定依据
 ├─ scripts/new-project.sh        按分类创建项目目录，接受两个参数
 ├─ scripts/gen-index.sh          由各项目 project.json 生成索引区块
 ├─ scripts/check-repo.mjs        仓库结构检查，含元数据校验与敏感信息扫描
@@ -50,19 +50,19 @@ chen-project-hub/
 
 ## 新增项目流程
 
-在仓库根目录执行 `bash scripts/new-project.sh <分类> <项目名>`。脚本校验分类枚举与命名正则、检查全仓库是否存在同名目录，随后将 `TEMPLATE/` 复制为 `projects/<分类>/<项目名>/`，替换 `package.json` 中的占位名并生成 `project.json` 骨架。分类限定为 `web-app`、`game`、`algorithm`、`course`、`tool`、`data` 六种，判定标准见 `CATEGORIES.md`。模板包含一个可运行的最小示例，创建后先执行 `npm test`，5 条断言通过即可确认 Node 环境正常，再将 `src/` 与 `tests/` 中的示例替换为项目代码。
+在仓库根目录执行 `bash scripts/new-project.sh <分类> <项目名>`。脚本校验分类枚举与命名正则、检查全仓库是否存在同名目录，随后将 `TEMPLATE/` 复制为 `projects/<分类>/<项目名>/`，替换 `package.json` 中的占位名并生成 `project.json` 骨架。分类限定为 `web-app`、`miniprogram`、`game`、`algorithm`、`course`、`tool`、`data` 七种，判定标准见 `CATEGORIES.md`。模板包含一个可运行的最小示例，创建后先执行 `npm test`，5 条断言通过即可确认 Node 环境正常，再将 `src/` 与 `tests/` 中的示例替换为项目代码。
 
 随后按模板 README 的七个小节撰写内容：说明项目目标，列出环境与真实运行命令，给出运行结果的具体数字与至少一张真实截图，标注数据及第三方代码的来源。完成后执行 `node scripts/check-repo.mjs --only <项目名> --run`，该命令检查必备文件与 README 小节、核验截图路径是否存在、扫描密钥与明文密码，并运行项目自身的测试。
 
 ## 项目索引
 
-根 README 与六份分类 README 的项目表格均由脚本生成，数据源为各项目的 `project.json`。`bash scripts/gen-index.sh` 扫描 `projects/<分类>/<项目名>/`，校验 `category` 与目录一致、七个字段非空，按固定分类顺序重写标记区块；脚本幂等，连续执行两次结果一致。多台机器并行添加项目时，若 rebase 在该区块产生冲突，应丢弃区块内容后重新生成，不应手工合并表格行。
+根 README 与七份分类 README 的项目表格均由脚本生成，数据源为各项目的 `project.json`。`bash scripts/gen-index.sh` 扫描 `projects/<分类>/<项目名>/`，校验 `category` 与目录一致、七个字段非空，按固定分类顺序重写标记区块；脚本幂等，连续执行两次结果一致。多台机器并行添加项目时，若 rebase 在该区块产生冲突，应丢弃区块内容后重新生成，不应手工合并表格行。
 
 ## 仓库体检
 
 `node scripts/check-repo.mjs` 遍历 `projects/` 下全部项目，检查分类目录、命名正则、`project.json` 的七个字段与 `category` 一致性、`updated` 是否为 `YYYY-MM-DD`、README 七个二级小节是否齐全、截图与相对链接的有效性、`package.json` 的 `name` 与目录名是否一致及其 test 脚本、密钥与明文密码模式、单文件体积，输出逐项统计与不合规条目。附加 `--run` 参数会执行各项目的 `npm test`，`--only <项目名>` 限定单个项目。存在不合规项时退出码为 1，可直接接入 CI。
 
-根索引、六份分类索引与导航页是否与元数据同步也在检查范围内：脚本先备份、运行一次生成逻辑比对、再还原，过期即判不通过。
+根索引、七份分类索引与导航页是否与元数据同步也在检查范围内：脚本先备份、运行一次生成逻辑比对、再还原，过期即判不通过。
 
 同一套检查在 GitHub Actions 中执行：`.github/workflows/check.yml` 在每次推送与 PR 时运行结构检查与全部测试，合并前即可看到未通过的项目。
 
@@ -80,6 +80,12 @@ chen-project-hub/
 | [music-score-counter](projects/web-app/music-score-counter/) | 单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表 | 五组样例数据出五行成绩表，18 条断言全过，390 视口八列零横向溢出 |
 | [sports-health-tracker](projects/web-app/sports-health-tracker/) | 单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面 | 13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖 |
 | [super-schedule](projects/web-app/super-schedule/) | 纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装 | 结构检查 18/18、PDF 导入回归 51/51、浏览器冒烟 17/17、OCR 画布 10/10 字符、扫描件 PDF 解析 9/10 门课 |
+
+### miniprogram · 微信小程序
+
+| 项目 | 说明 | 运行结果 |
+| --- | --- | --- |
+| [travel-guide-mini](projects/miniprogram/travel-guide-mini/) | 微信原生小程序旅行攻略生成器，主包五个分包，端上行程排序、分日排程与顺路度评分 | allcheck 3129 项通过，372 城数据健康，主包 598 KB gzip、五个分包均在 2 MB 内 |
 
 ### game · 互动游戏
 

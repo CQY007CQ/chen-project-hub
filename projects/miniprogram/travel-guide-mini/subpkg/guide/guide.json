@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "使用指南",
+  "navigationBarBackgroundColor": "#eaeff7",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

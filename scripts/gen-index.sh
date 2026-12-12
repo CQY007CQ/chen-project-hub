@@ -17,9 +17,10 @@ root = sys.argv[1]
 projects_dir = os.path.join(root, "projects")
 readme_path = os.path.join(root, "README.md")
 
-ORDER = ["web-app", "game", "algorithm", "course", "tool", "data"]
+ORDER = ["web-app", "miniprogram", "game", "algorithm", "course", "tool", "data"]
 TITLES = {
     "web-app": "web-app · 网页应用",
+    "miniprogram": "miniprogram · 微信小程序",
     "game": "game · 互动游戏",
     "algorithm": "algorithm · 算法演示",
     "course": "course · 课程项目",
@@ -142,6 +143,7 @@ print(f"已更新 {cat_written} 个分类 README 的清单区块")
 # GitHub Pages 导航页的卡片区块，与索引同源，避免手写漂移。
 CAT_TITLE = {
     "web-app": "网页应用",
+    "miniprogram": "微信小程序",
     "game": "互动游戏",
     "algorithm": "算法演示",
     "course": "课程项目",

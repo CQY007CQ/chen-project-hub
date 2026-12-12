@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "旅途应急",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

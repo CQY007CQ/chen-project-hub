@@ -1,0 +1,201 @@
+// 官方 A级景区名录 批量导入器（铁律：绝不捏造坐标，坐标只能来自真实数据源）。
+//
+// 输入：一个规范化 JSON 数组，每项为：
+//   { name, city, province, level, lng, lat }
+//   - name    景区名称（必填）
+//   - city    所属城市名（尽量给；缺省时按 coord 最近城市兜底）
+//   - province 省/自治区名（用于纠偏 city 解析与省份校验）
+//   - level   等级字符串，如 "5A"/"4A"/"3A"/"2A"/"A"（可选）
+//   - lng,lat 经纬度。若来自 WGS84（如 CSDN/文旅部导出），加 --wgs84 自动转 GCJ-02。
+//
+// 行为：
+//   1. 以 data-packed.js 为 base，读取已有 experiences / SPOT_COORDS 做幂等去重。
+//   2. 城市解析：精确 → 去后缀(市/州/区/县/盟/地区) → 省份内模糊 → 坐标最近城市兜底。
+//   3. 仅把「base 里没有」的景点写进 EXP_REPLACE(from:"")，坐标写进 COORDS_ADD（[name,lat,lng]）。
+//   4. 输出 tools/v200-official-import.js，供 _apply-safe.mjs 合并。
+//
+// 用法：
+//   node tools/import-official-list.mjs <source.json> [--wgs84] [--max N] [--dry]
+import fs from "fs";
+import zlib from "zlib";
+import path from "path";
+import { createRequire } from "module";
+const req = createRequire(process.cwd() + "/");
+
+const args = process.argv.slice(2);
+const srcPath = args.find(a => !a.startsWith("--"));
+const FLAG = { wgs84: args.includes("--wgs84"), dry: args.includes("--dry") };
+const maxN = (() => { const i = args.indexOf("--max"); return i >= 0 ? parseInt(args[i + 1], 10) : Infinity; })();
+if (!srcPath) { console.error("用法: node tools/import-official-list.mjs <source.json> [--wgs84] [--max N] [--dry]"); process.exit(1); }
+
+// ---------- base ----------
+// v1.20：数据包已拆到分包（utils/data-packed.js 不再存在，保留兼容回退）
+const PACKED_PATH = fs.existsSync("subdata/data/data-packed.js") ? "subdata/data/data-packed.js" : "utils/data-packed.js";
+const raw = fs.readFileSync(PACKED_PATH, "utf8");
+const b64 = raw.slice(raw.indexOf("=") + 1).trim().replace(/^"|";?$/g, "");
+const D = JSON.parse(zlib.inflateSync(Buffer.from(b64, "base64")).toString("utf8"));
+
+const nameToCity = {}, idToCity = {}, provCities = {}, cityProv = {};
+D.CITIES.forEach(c => {
+  nameToCity[c.name] = c;
+  if (c.id) idToCity[c.id] = c;
+  const prov = c.province || (D.CITY2PROV && D.CITY2PROV[c.name]) || "";
+  if (prov) {
+    if (!provCities[prov]) provCities[prov] = [];
+    provCities[prov].push(c.name);
+    cityProv[c.name] = prov;
+  }
+});
+const CITY_COORDS = D.CITY_COORDS || {};
+const STRIP = /[市州区县盟地区]/g;
+function normCityName(n) { return String(n || "").replace(STRIP, "").trim(); }
+
+function resolveCity({ city, province, lat, lng }) {
+  const cands = [];
+  if (city) {
+    if (nameToCity[city]) return nameToCity[city];
+    const nc = normCityName(city);
+    for (const cn in nameToCity) if (normCityName(cn) === nc) return nameToCity[cn];
+    for (const cn in nameToCity) if (cn.includes(city) || city.includes(cn)) cands.push(cn);
+  }
+  // 省份内模糊
+  if (province) {
+    const np = normProv(province);
+    const pool = provCities[np] || [];
+    for (const cn of pool) if (cands.includes(cn)) return nameToCity[cn];
+  }
+  // 坐标最近兜底（有坐标时）
+  if (typeof lat === "number" && typeof lng === "number") {
+    let best = null, bestD = Infinity;
+    for (const cn in CITY_COORDS) {
+      const [clat, clng] = CITY_COORDS[cn];
+      const d = haversine(lat, lng, clat, clng);
+      if (d < bestD) { bestD = d; best = cn; }
+    }
+    if (best && bestD <= 200) return nameToCity[best];
+  }
+  return null;
+}
+
+function normProv(p) {
+  return String(p || "").replace(/(省|市|自治区|维吾尔|壮族|回族|特别行政区)/g, "").replace(/[""]/g, "").trim();
+}
+
+function haversine(la1, lo1, la2, lo2) {
+  const R = 6371, r = Math.PI / 180;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// 内联 cleanSpotName（与 travel.js / _apply-safe 一致）
+function cleanSpotName(name) {
+  const rawS = String(name || "").trim();
+  let n = rawS.replace(/^(?:继续深度游览|深度游览|出发前往|继续游览|凌晨出发，前往|抵达 \+ 直奔|抵达 \+ )s*[「]?/, "").replace(/」$/, "");
+  n = n.replace(/[（(【].*?[)）】]/g, "").trim();
+  return n || rawS;
+}
+
+// 已有 experiences / coords 去重集合
+const expExact = {}, expClean = {};
+D.CITIES.forEach(c => {
+  expExact[c.name] = new Set();
+  expClean[c.name] = new Set();
+  (c.experiences || []).forEach(e => {
+    const n = (typeof e === "string" ? e : e.name || e.t || "").trim();
+    expExact[c.name].add(n);
+    expClean[c.name].add(cleanSpotName(n));
+  });
+});
+const coordName = {};
+for (const cn in (D.SPOT_COORDS || {})) (D.SPOT_COORDS[cn] || []).forEach(x => { if (x && x[0]) coordName[cn + "\u0000" + x[0]] = true; });
+
+// ---------- WGS84 -> GCJ-02 ----------
+function wgs84ToGcj02(lng, lat) {
+  const a = 6378245.0, ee = 0.00669342162296594323, pi = Math.PI;
+  const dLat = transformLat(lng - 105.0, lat - 35.0);
+  const dLng = transformLng(lng - 105.0, lat - 35.0);
+  const radLat = lat / 180.0 * pi;
+  let magic = Math.sin(radLat); magic = 1 - ee * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  const mLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * pi);
+  const mLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * pi);
+  return [lng + mLng, lat + mLat];
+}
+function transformLat(x, y) {
+  let r = -100.0 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+  r += (20 * Math.sin(y * Math.PI) + 40 * Math.sin(y / 3 * Math.PI)) * 2 / 3;
+  r += (160 * Math.sin(y / 12 * Math.PI) + 320 * Math.sin(y * Math.PI / 30)) * 2 / 3;
+  return r;
+}
+function transformLng(x, y) {
+  let r = 300.0 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+  r += (20 * Math.sin(x * Math.PI) + 40 * Math.sin(x / 3 * Math.PI)) * 2 / 3;
+  r += (150 * Math.sin(x / 12 * Math.PI) + 300 * Math.sin(x / 30 * Math.PI)) * 2 / 3;
+  return r;
+}
+
+// ---------- 读取源 ----------
+const src = JSON.parse(fs.readFileSync(srcPath, "utf8"));
+const list = Array.isArray(src) ? src : (src.list || src.data || []);
+console.log("源条目数:", list.length, "| wgs84:", FLAG.wgs84);
+
+// 累积：并入已有 v200，并种子去重集（多批次导入不互相覆盖）
+let prev = {};
+try { prev = req("./tools/v200-official-import.js"); } catch (e) { /* 首批无 */ }
+const EXP_REPLACE = {}, COORDS_ADD = {}, SPOT_INFO = {};
+if (prev.EXP_REPLACE) for (const cn in prev.EXP_REPLACE) {
+  EXP_REPLACE[cn] = prev.EXP_REPLACE[cn].slice();
+  if (!expExact[cn]) expExact[cn] = new Set();
+  if (!expClean[cn]) expClean[cn] = new Set();
+  (prev.EXP_REPLACE[cn] || []).forEach(({ to }) => { if (to && to.name) { expExact[cn].add(to.name); expClean[cn].add(cleanSpotName(to.name)); } });
+}
+if (prev.COORDS_ADD) for (const cn in prev.COORDS_ADD) {
+  COORDS_ADD[cn] = prev.COORDS_ADD[cn].slice();
+  (prev.COORDS_ADD[cn] || []).forEach(x => { if (x && x[0]) coordName[cn + " " + x[0]] = true; });
+}
+Object.assign(SPOT_INFO, prev.SPOT_INFO || {});
+let processed = 0, addedExp = 0, addedCoord = 0, unmapped = 0, skipped = 0;
+const unmappedCities = new Set();
+
+for (const it of list) {
+  if (processed >= maxN) break;
+  processed++;
+  const name = String(it.name || it.景区名称 || it.spot || "").trim();
+  if (!name) { skipped++; continue; }
+  let lat = parseFloat(it.lat ?? it.lat_wgs84 ?? it.latitude);
+  let lng = parseFloat(it.lng ?? it.lng_wgs84 ?? it.longitude);
+  if (!(lat > -90 && lat < 90 && lng > -180 && lng < 180)) { lat = lng = NaN; }
+  if (FLAG.wgs84 && !isNaN(lat) && !isNaN(lng)) { const [gl, ga] = wgs84ToGcj02(lng, lat); lng = gl; lat = ga; }
+  const cityObj = resolveCity({ city: it.city ?? it.城市 ?? it.cityName, province: it.province ?? it.省级 ?? it.prov, lat, lng });
+  if (!cityObj) { unmapped++; unmappedCities.add(it.city || it.城市 || "?"); continue; }
+  const cname = cityObj.name;
+  const ck = cleanSpotName(name);
+  if ((expExact[cname] || new Set()).has(name)) { skipped++; continue; }
+  if ((expClean[cname] || new Set()).has(ck)) { skipped++; continue; }
+  const level = String(it.level ?? it.等级 ?? it.grade ?? "").trim();
+  const note = level ? `${level}级景区` : "当地景区";
+  EXP_REPLACE[cname] = EXP_REPLACE[cname] || [];
+  EXP_REPLACE[cname].push({ from: "", to: { name, period: "全天", note } });
+  if (!expExact[cname]) expExact[cname] = new Set();
+  expExact[cname].add(name);
+  if (!expClean[cname]) expClean[cname] = new Set();
+  expClean[cname].add(ck);
+  addedExp++;
+  if (!isNaN(lat) && !isNaN(lng) && !coordName[cname + " " + name]) {
+    COORDS_ADD[cname] = COORDS_ADD[cname] || [];
+    COORDS_ADD[cname].push([name, +lat.toFixed(6), +lng.toFixed(6)]);
+    coordName[cname + " " + name] = true;
+    addedCoord++;
+  }
+  if (level) SPOT_INFO[name] = Object.assign(SPOT_INFO[name] || {}, { level });
+}
+
+const out = "// 自动生成：官方 A级景区名录批量导入（真实坐标，非捏造）\nmodule.exports = {\n  EXP_REPLACE: " + JSON.stringify(EXP_REPLACE, null, 1) + ",\n  COORDS_ADD: " + JSON.stringify(COORDS_ADD, null, 1) + ",\n  SPOT_INFO: " + JSON.stringify(SPOT_INFO, null, 1) + "\n};\n";
+const outPath = path.join(process.cwd(), "tools", "data", "v200-official-import.js");
+if (!FLAG.dry) fs.writeFileSync(outPath, out);
+console.log("✅ 处理:", processed, "| 新增 experiences:", addedExp, "| 新增坐标:", addedCoord, "| 跳过(已存在):", skipped, "| 未匹配城市:", unmapped);
+if (unmappedCities.size) console.log("   未匹配城市示例:", [...unmappedCities].slice(0, 15).join(", "));
+console.log(FLAG.dry ? "(dry 模式未写出)" : "写出:" + outPath);

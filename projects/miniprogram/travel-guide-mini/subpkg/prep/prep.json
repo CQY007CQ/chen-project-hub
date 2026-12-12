@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "出行准备",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

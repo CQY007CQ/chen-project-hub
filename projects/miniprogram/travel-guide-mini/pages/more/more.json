@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "更多",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

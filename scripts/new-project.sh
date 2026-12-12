@@ -6,7 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-CATEGORIES="web-app game algorithm course tool data"
+CATEGORIES="web-app miniprogram game algorithm course tool data"
 
 usage() {
   echo "用法：bash scripts/new-project.sh <分类> <项目名>" >&2

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "美食",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}

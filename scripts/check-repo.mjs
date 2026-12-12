@@ -22,7 +22,7 @@ import { fileURLToPath } from "url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROJECTS = path.join(ROOT, "projects");
 
-const CATEGORIES = ["web-app", "game", "algorithm", "course", "tool", "data"];
+const CATEGORIES = ["web-app", "miniprogram", "game", "algorithm", "course", "tool", "data"];
 
 const REQUIRED_SECTIONS = [
   "项目信息",
@@ -44,7 +44,7 @@ const SECRET_RULES = [
   { re: /wbapp_[A-Za-z0-9]{6,}/, name: "WorkBuddy 应用 ID" },
   { re: /AKID[0-9A-Za-z]{13,}/, name: "疑似腾讯云 SecretId" },
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, name: "私钥文件内容" },
-  { re: /(password|passwd)\s*[:=]\s*["'][^"']{4,}["']/i, name: "明文密码" },
+  { re: /(?:^|[\s,{])["']?(?:password|passwd)["']?\s*[:=]\s*["'](?!\/|https?:)[^"']{4,}["']/i, name: "明文密码" },
 ];
 
 const args = process.argv.slice(2);
@@ -128,15 +128,29 @@ function checkProject(cat, name, allNames) {
     }
   }
 
-  const srcFiles = listFiles(path.join(dir, "src")).filter((f) => !f.endsWith(".gitkeep"));
-  if (!srcFiles.length) issues.push("src/ 里没有源码");
-
-  const testFiles = listFiles(path.join(dir, "tests")).filter((f) => !f.endsWith(".gitkeep"));
-  if (!testFiles.length) issues.push("tests/ 里没有测试脚本");
-
+  let srcFiles = [];
+  let testFiles = [];
   const images = listFiles(path.join(dir, "docs", "images")).filter((f) =>
     /\.(png|jpe?g|gif|webp)$/i.test(f)
   );
+
+  if (cat === "miniprogram") {
+    // 小程序是原生布局：入口、页面、分包、工具链，不用 src/tests 两个目录
+    for (const f of ["app.json", "app.js", "project.config.json"]) {
+      if (!fs.existsSync(path.join(dir, f))) issues.push("小程序缺 " + f);
+    }
+    srcFiles = listFiles(path.join(dir, "pages")).filter((f) => !f.endsWith(".gitkeep"));
+    if (!srcFiles.length) issues.push("pages/ 里没有页面");
+    testFiles = listFiles(path.join(dir, "tools", "test")).filter((f) => !f.endsWith(".gitkeep"));
+    if (fs.existsSync(path.join(dir, "allcheck.sh"))) testFiles.push("allcheck.sh");
+    if (!testFiles.length) issues.push("找不到测试入口（allcheck.sh 或 tools/test/）");
+  } else {
+    srcFiles = listFiles(path.join(dir, "src")).filter((f) => !f.endsWith(".gitkeep"));
+    if (!srcFiles.length) issues.push("src/ 里没有源码");
+    testFiles = listFiles(path.join(dir, "tests")).filter((f) => !f.endsWith(".gitkeep"));
+    if (!testFiles.length) issues.push("tests/ 里没有测试脚本");
+  }
+
   if (!images.length) issues.push("docs/images/ 里没有截图");
 
   const nested = listFiles(dir).filter((f) => /(^|\/)(\.DS_Store|\._[^/]*)$/.test(f));

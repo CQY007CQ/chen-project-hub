@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "旅行百宝箱",
+  "usingComponents": {
+    "ai-entry": "../../components/ai-entry/ai-entry"
+  }
+}
