@@ -31,6 +31,7 @@ const REQUIRED_SECTIONS = [
   "环境与运行",
   "运行结果",
   "数据与开源许可",
+  "后续计划",
 ];
 
 const REQUIRED_META = ["name", "category", "summary", "result", "entry", "test", "updated"];
@@ -94,6 +95,9 @@ function checkProject(cat, name, allNames) {
       if (meta.entry && !fs.existsSync(path.join(dir, meta.entry))) {
         issues.push("project.json 指向的入口文件不存在：" + meta.entry);
       }
+      if (meta.updated && !/^\d{4}-\d{2}-\d{2}$/.test(String(meta.updated))) {
+        issues.push("project.json 的 updated 应写成 YYYY-MM-DD：" + meta.updated);
+      }
       metaResult = String(meta.result || "");
       metaTest = String(meta.test || "");
     } catch (e) {
@@ -145,6 +149,9 @@ function checkProject(cat, name, allNames) {
       pkg = JSON.parse(readIf(pkgPath));
     } catch (e) {
       issues.push("package.json 解析失败：" + e.message);
+    }
+    if (pkg && pkg.name && pkg.name !== name) {
+      warns.push("package.json 的 name 是 " + pkg.name + "，与目录名 " + name + " 不一致");
     }
     if (pkg && (!pkg.scripts || !pkg.scripts.test)) warns.push("package.json 没有 test 脚本");
     if (pkg && pkg.scripts && pkg.scripts.test && metaTest && pkg.scripts.test.trim() !== metaTest.trim()) {
@@ -264,6 +271,7 @@ if (!only) {
   const readmes = [
     path.join(ROOT, "README.md"),
     ...CATEGORIES.map((c) => path.join(PROJECTS, c, "README.md")),
+    path.join(ROOT, "index.html"),
   ];
   const snapshot = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
   const before = readmes.map(snapshot);

@@ -7,6 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 python3 - "$ROOT" <<'PY'
+import html
 import json
 import os
 import re
@@ -67,7 +68,12 @@ for cat in sorted(os.listdir(projects_dir)):
             problems.append(f"projects/{cat}/{name}/project.json 字段为空：{', '.join(missing)}，未进索引")
             continue
         rows[cat].append(
-            {"name": name, "summary": meta["summary"], "result": meta["result"]}
+            {
+                "name": name,
+                "summary": meta["summary"],
+                "result": meta["result"],
+                "entry": str(meta.get("entry", "")),
+            }
         )
 
 lines = []
@@ -132,6 +138,80 @@ for cat in ORDER:
         cat_written += 1
 
 print(f"已更新 {cat_written} 个分类 README 的清单区块")
+
+# GitHub Pages 导航页的卡片区块，与索引同源，避免手写漂移。
+CAT_TITLE = {
+    "web-app": "网页应用",
+    "game": "互动游戏",
+    "algorithm": "算法演示",
+    "course": "课程项目",
+    "tool": "工具与脚本",
+    "data": "数据与可视化",
+}
+cat_desc = {}
+cat_path = os.path.join(root, "CATEGORIES.md")
+if os.path.isfile(cat_path):
+    for line in open(cat_path, encoding="utf-8").read().splitlines():
+        m = re.match(r"^\|\s*\[`([a-z-]+)`\]\(([^)]+)\)\s*\|\s*(.+?)\s*\|", line)
+        if m:
+            cat_desc[m.group(1)] = m.group(3)
+
+GITHUB = "https://github.com/CQY007CQ/chen-project-hub"
+landing = []
+for cat in ORDER:
+    if not rows[cat]:
+        continue
+    landing.append("<section>")
+    landing.append('  <div class="sec-head"><h2>%s</h2><span class="slug">%s</span><span class="count">%d</span></div>'
+                   % (CAT_TITLE[cat], cat, len(rows[cat])))
+    desc = cat_desc.get(cat)
+    if desc:
+        landing.append(
+            '  <p class="note-line">收录标准：%s。完整判定见 <a class="link" href="%s/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>'
+            % (html.escape(desc), GITHUB)
+        )
+    landing.append('  <div class="grid">')
+    for m in rows[cat]:
+        entry = m["entry"]
+        online = entry.endswith(".html")
+        landing.append('    <div class="card">')
+        landing.append('      <div class="card-top"><span class="name">%s</span><span class="state%s">%s</span></div>'
+                       % (html.escape(m["name"]),
+                          "" if online else " cli",
+                          "可在线运行" if online else "命令行"))
+        landing.append('      <p class="desc">%s</p>' % html.escape(m["summary"]))
+        landing.append('      <div class="result">%s</div>' % html.escape(m["result"]))
+        landing.append('      <div class="actions">')
+        if online:
+            landing.append('        <a class="btn" href="projects/%s/%s/%s">打开应用</a>'
+                           % (cat, m["name"], entry))
+        landing.append('        <a class="btn ghost" href="%s/tree/main/projects/%s/%s">源码</a>'
+                       % (GITHUB, cat, m["name"]))
+        landing.append('        <a class="link" href="%s/blob/main/projects/%s/%s/README.md">%s</a>'
+                       % (GITHUB, cat, m["name"], "运行说明" if not online else "说明"))
+        landing.append('      </div>')
+        landing.append('    </div>')
+    landing.append('  </div>')
+    landing.append("</section>")
+
+landing_path = os.path.join(root, "index.html")
+if os.path.isfile(landing_path):
+    landing_pattern = re.compile(
+        r"(<!-- BEGIN:LANDING_PROJECTS -->\n)(.*?)(<!-- END:LANDING_PROJECTS -->)",
+        re.S,
+    )
+    text_landing = open(landing_path, encoding="utf-8").read()
+    if landing_pattern.search(text_landing):
+        body = "\n".join(landing) + "\n"
+        if landing_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_landing) != text_landing:
+            open(landing_path, "w", encoding="utf-8").write(
+                landing_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_landing)
+            )
+            print("已更新导航页卡片区块")
+    else:
+        problems.append("index.html 里找不到 LANDING_PROJECTS 标记区块")
+else:
+    problems.append("缺 index.html，导航页不会更新")
 
 for p in problems:
     print("  提醒：" + p, file=sys.stderr)

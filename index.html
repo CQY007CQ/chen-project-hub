@@ -76,10 +76,7 @@
     transition: border-color .15s ease, transform .15s ease, background .15s ease;
   }
   .card:hover { border-color: var(--border-hover); background: var(--panel-2); transform: translateY(-2px); }
-  .card.note { background: transparent; border-style: dashed; }
-  .card.note:hover { transform: none; background: transparent; border-color: var(--border); }
-  .card.note .desc { margin-bottom: 0; color: var(--fg-faint); font-size: 13px; }
-  .card.note .note-title { font-family: var(--mono); font-size: 12px; color: var(--fg-faint); letter-spacing: .04em; margin-bottom: 8px; }
+  .note-line { color: var(--fg-faint); font-size: 13px; margin: -4px 0 16px; }
   .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .name { font-family: var(--mono); font-size: 14px; font-weight: 600; word-break: break-all; }
   .state { font-size: 11px; color: var(--ok); border: 1px solid rgba(63,185,80,.35); border-radius: 999px; padding: 0 8px; margin-left: auto; white-space: nowrap; }
@@ -136,96 +133,75 @@
     </div>
   </header>
 
-  <section>
-    <div class="sec-head">
-      <h2>网页应用</h2><span class="slug">web-app</span><span class="count">3</span>
+  <!-- BEGIN:LANDING_PROJECTS -->
+<section>
+  <div class="sec-head"><h2>网页应用</h2><span class="slug">web-app</span><span class="count">3</span></div>
+  <p class="note-line">收录标准：能直接在浏览器里跑的应用，含单文件 HTML 工具和 PWA。完整判定见 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="name">music-score-counter</span><span class="state">可在线运行</span></div>
+      <p class="desc">单文件音乐比赛计分器，音协均分与去极值综合均分，生成可复制可打印的统计表</p>
+      <div class="result">五组样例数据出五行成绩表，18 条断言全过，390 视口八列零横向溢出</div>
+      <div class="actions">
+        <a class="btn" href="projects/web-app/music-score-counter/src/music-score-counter.html">打开应用</a>
+        <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/music-score-counter">源码</a>
+        <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/music-score-counter/README.md">说明</a>
+      </div>
     </div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top"><span class="name">super-schedule</span><span class="state">持续维护</span></div>
-        <p class="desc">课程表 PWA。周视图与日视图、学期周次推算、PDF 课表解析、扫描件 OCR 兜底、本地存储与离线安装。</p>
-        <div class="result">结构检查 18/18 · PDF 导入 51/51 · 浏览器冒烟 17/17 · OCR 画布 10/10 · 扫描件 9/10 门课</div>
-        <div class="actions">
-          <a class="btn" href="projects/web-app/super-schedule/src/index.html">打开应用</a>
-          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/super-schedule">源码</a>
-          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/super-schedule/README.md">说明</a>
-        </div>
+    <div class="card">
+      <div class="card-top"><span class="name">sports-health-tracker</span><span class="state">可在线运行</span></div>
+      <p class="desc">单文件运动健康追踪器，运动饮食记录、计划教练与篮球排球记分台共八个主界面</p>
+      <div class="result">13 条数据断言与 64/64 渲染冒烟全过，零第三方依赖</div>
+      <div class="actions">
+        <a class="btn" href="projects/web-app/sports-health-tracker/src/sports-health.html">打开应用</a>
+        <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/sports-health-tracker">源码</a>
+        <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/sports-health-tracker/README.md">说明</a>
       </div>
-
-      <div class="card">
-        <div class="card-top"><span class="name">sports-health-tracker</span><span class="state">持续维护</span></div>
-        <p class="desc">单文件运动健康追踪器。运动记录、饮食库、体重与 BMI、训练计划、动作图库、教练建议与篮球排球记分台，共八个主界面。</p>
-        <div class="result">13 条数据断言 · 64/64 渲染冒烟 · 零第三方依赖</div>
-        <div class="actions">
-          <a class="btn" href="projects/web-app/sports-health-tracker/src/sports-health.html">打开应用</a>
-          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/sports-health-tracker">源码</a>
-          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/sports-health-tracker/README.md">说明</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-top"><span class="name">music-score-counter</span><span class="state">持续维护</span></div>
-        <p class="desc">音乐比赛计分器。录入专业分与民主分，计算音协均分与去极值综合均分，生成可复制、可打印的成绩表。</p>
-        <div class="result">五组样例出五行成绩表 · 18 条断言 · 390 视口八列零横向溢出</div>
-        <div class="actions">
-          <a class="btn" href="projects/web-app/music-score-counter/src/music-score-counter.html">打开应用</a>
-          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/music-score-counter">源码</a>
-          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/music-score-counter/README.md">说明</a>
-        </div>
-      </div>
-
     </div>
-  </section>
-
-  <section>
-    <div class="sec-head">
-      <h2>互动游戏</h2><span class="slug">game</span><span class="count">1</span>
-    </div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top"><span class="name">changzheng-faith-road</span><span class="state">可运行</span></div>
-        <p class="desc">单文件互动叙事游戏《长征：信仰之路》。450 关、每关 20 程，以史料情境选择题推进剧情，答完插入对白，通关给出引文卡。</p>
-        <div class="result">450 关 / 9000 程 / 450 张引文卡 / 368 个篇目 · 42 条结构断言 · 2252 项界面回归</div>
-        <div class="actions">
-          <a class="btn" href="projects/game/changzheng-faith-road/src/changzheng-faith-road.html">开始游戏</a>
-          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/game/changzheng-faith-road">源码</a>
-          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/game/changzheng-faith-road/README.md">说明</a>
-        </div>
+    <div class="card">
+      <div class="card-top"><span class="name">super-schedule</span><span class="state">可在线运行</span></div>
+      <p class="desc">纯前端课程表 PWA，周/日课表、PDF 与 OCR 解析导入、本地存储与离线安装</p>
+      <div class="result">结构检查 18/18、PDF 导入回归 51/51、浏览器冒烟 17/17、OCR 画布 10/10 字符、扫描件 PDF 解析 9/10 门课</div>
+      <div class="actions">
+        <a class="btn" href="projects/web-app/super-schedule/src/index.html">打开应用</a>
+        <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/web-app/super-schedule">源码</a>
+        <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/web-app/super-schedule/README.md">说明</a>
       </div>
-
-      <div class="card note">
-        <div class="note-title">分类说明</div>
-        <p class="desc">收录存在推进关系的玩法：剧情解锁、关卡递进、分数累积至结局。骨架是一套关卡或分支数据结构，外加负责播放与状态管理的运行时。判定标准见仓库 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
-      </div>
-
     </div>
-  </section>
-
-  <section>
-    <div class="sec-head">
-      <h2>算法演示</h2><span class="slug">algorithm</span><span class="count">1</span>
-    </div>
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top"><span class="name">travel-route-core</span><span class="state cli">命令行</span></div>
-        <p class="desc">旅行路线排序模块。最近邻贪心加 2-opt 优化景点顺序，按带权游标分日排程，对当天路线给出顺路度评分。无界面，由 Node 直接运行。</p>
-        <div class="result">17 个景点 134.3 km → 101.1 km（−24.7%）· 33 条断言</div>
-        <div class="actions">
-          <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/algorithm/travel-route-core">源码</a>
-          <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/algorithm/travel-route-core/README.md">运行说明</a>
-        </div>
+  </div>
+</section>
+<section>
+  <div class="sec-head"><h2>互动游戏</h2><span class="slug">game</span><span class="count">1</span></div>
+  <p class="note-line">收录标准：互动叙事、小游戏、可视化玩法。完整判定见 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="name">changzheng-faith-road</span><span class="state">可在线运行</span></div>
+      <p class="desc">零依赖单文件 HTML 互动叙事游戏，450 关史料情境选择与剧情对白</p>
+      <div class="result">450 关 / 9000 程 / 450 张引文卡 / 368 个篇目；42 条结构断言与 2252 项界面回归全过</div>
+      <div class="actions">
+        <a class="btn" href="projects/game/changzheng-faith-road/src/changzheng-faith-road.html">打开应用</a>
+        <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/game/changzheng-faith-road">源码</a>
+        <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/game/changzheng-faith-road/README.md">说明</a>
       </div>
-
-      <div class="card note">
-        <div class="note-title">分类说明</div>
-        <p class="desc">收录核心交付物为函数与指标的项目：路线优化、排序打分、调度排程、数据结构。此类项目无界面，通过 Node 命令运行并输出指标。判定标准见仓库 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
-      </div>
-
     </div>
-  </section>
+  </div>
+</section>
+<section>
+  <div class="sec-head"><h2>算法演示</h2><span class="slug">algorithm</span><span class="count">1</span></div>
+  <p class="note-line">收录标准：算法与数据结构演示、路线优化、评分模型。完整判定见 <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/CATEGORIES.md">CATEGORIES.md</a>。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="name">travel-route-core</span><span class="state cli">命令行</span></div>
+      <p class="desc">旅行攻略小程序的路线排序模块，最近邻贪心加 2-opt、带权分日排程与顺路度评分</p>
+      <div class="result">17 个景点，134.3 km 优化到 101.1 km，33 条断言全过</div>
+      <div class="actions">
+        <a class="btn ghost" href="https://github.com/CQY007CQ/chen-project-hub/tree/main/projects/algorithm/travel-route-core">源码</a>
+        <a class="link" href="https://github.com/CQY007CQ/chen-project-hub/blob/main/projects/algorithm/travel-route-core/README.md">运行说明</a>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- END:LANDING_PROJECTS -->
 
   <footer>
     <p>仓库地址 <a href="https://github.com/CQY007CQ/chen-project-hub">github.com/CQY007CQ/chen-project-hub</a>，目录规范见仓库根 README，全部代码以 MIT 许可发布。</p>

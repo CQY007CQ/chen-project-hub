@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 项目说明与运行命令
+    url: https://github.com/CQY007CQ/chen-project-hub#readme
+    about: 提问前先确认对应项目的 README，里面记录了环境、命令与预期结果

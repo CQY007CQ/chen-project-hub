@@ -14,7 +14,7 @@
 
 仓库根目录的 `index.html` 是作品集导航页，按分类列出五个项目，每张卡片提供在线运行、源码目录与 README 三个入口。启用 GitHub Pages（Source 设为 `main` 分支根目录）后，访问 `https://cqy007cq.github.io/chen-project-hub/` 即可浏览，页面内的应用链接会直接运行仓库中的单文件实现。
 
-该页面不引用任何外部资源，本地双击打开同样可用，区别在于 `file://` 协议下 Service Worker 无法注册，`super-schedule` 的离线能力不生效，其余功能正常。
+该页面不引用任何外部资源，本地双击打开同样可用，区别在于 `file://` 协议下 Service Worker 无法注册，`super-schedule` 的离线能力不生效，其余功能正常。卡片区块位于 `LANDING_PROJECTS` 标记之间，由 `gen-index.sh` 从各项目 `project.json` 生成，新增项目后执行脚本即可，无需手工编辑。
 
 ## 目录结构
 
@@ -42,6 +42,7 @@ chen-project-hub/
 ├─ scripts/gen-index.sh          由各项目 project.json 生成索引区块
 ├─ scripts/check-repo.mjs        仓库结构检查，含元数据校验与敏感信息扫描
 ├─ .github/workflows/check.yml   CI，推送后执行检查与全部测试
+├─ .github/ISSUE_TEMPLATE/       Issue 表单，Bug 反馈与功能建议
 └─ LICENSE                       MIT 许可
 ```
 
@@ -57,7 +58,9 @@ chen-project-hub/
 
 ## 仓库体检
 
-`node scripts/check-repo.mjs` 遍历 `projects/` 下全部项目，检查分类目录、命名正则、`project.json` 字段与目录一致性、README 小节、截图与相对链接的有效性、`package.json` 的 test 脚本、密钥与明文密码模式以及单文件体积，输出逐项统计与不合规条目。附加 `--run` 参数会执行各项目的 `npm test`，`--only <项目名>` 限定单个项目。存在不合规项时退出码为 1，可直接接入 CI。
+`node scripts/check-repo.mjs` 遍历 `projects/` 下全部项目，检查分类目录、命名正则、`project.json` 的七个字段与 `category` 一致性、`updated` 是否为 `YYYY-MM-DD`、README 七个二级小节是否齐全、截图与相对链接的有效性、`package.json` 的 `name` 与目录名是否一致及其 test 脚本、密钥与明文密码模式、单文件体积，输出逐项统计与不合规条目。附加 `--run` 参数会执行各项目的 `npm test`，`--only <项目名>` 限定单个项目。存在不合规项时退出码为 1，可直接接入 CI。
+
+根索引、六份分类索引与导航页是否与元数据同步也在检查范围内：脚本先备份、运行一次生成逻辑比对、再还原，过期即判不通过。
 
 同一套检查在 GitHub Actions 中执行：`.github/workflows/check.yml` 在每次推送与 PR 时运行结构检查与全部测试，合并前即可看到未通过的项目。
 

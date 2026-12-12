@@ -1,0 +1,34 @@
+name: 功能建议
+description: 对某个项目的功能、文档或数据提出改进意见
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: 项目
+      description: 填 projects 下的项目名；针对仓库整体或模板的写 repo
+      placeholder: super-schedule
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: 使用场景
+      description: 在什么情况下需要这个改动，现在的做法哪里不方便
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 期望的交互或输出；有对照数据或截图更好
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的其他做法
+      description: 说明为什么没有采用，避免重复讨论
+    validations:
+      required: false
