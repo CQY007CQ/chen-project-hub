@@ -211,7 +211,26 @@ function checkProject(cat, name, allNames) {
     }
   }
 
-  if (runTests && pkg && pkg.scripts && pkg.scripts.test) {
+  if (runTests && cat === "miniprogram") {
+    // 小程序的全量回归（allcheck.sh）会核对提示词实验产物与文档的一致性，
+    // 公开镜像替换过 AppID 与云环境 ID，这类比对必然不相等；
+    // 它还需要真实第三方 Key 才能覆盖天气与 AI 链路。CI 只验证可静态判定的部分。
+    for (const f of ["app.js", "app.json", "project.config.json"]) {
+      if (!fs.existsSync(path.join(dir, f))) continue;
+      if (f.endsWith(".js")) {
+        const r = spawnSync(process.execPath, ["--check", path.join(dir, f)], { encoding: "utf8" });
+        if (r.status !== 0) issues.push(f + " 语法检查失败");
+      } else {
+        try {
+          JSON.parse(readIf(path.join(dir, f)));
+        } catch (e) {
+          issues.push(f + " 不是合法 JSON");
+        }
+      }
+    }
+    const sh = spawnSync("bash", ["-n", path.join(dir, "allcheck.sh")], { encoding: "utf8" });
+    if (sh.status !== 0) issues.push("allcheck.sh 语法检查失败");
+  } else if (runTests && pkg && pkg.scripts && pkg.scripts.test) {
     const r = spawnSync("npm", ["test", "--silent"], { cwd: dir, encoding: "utf8", timeout: 180000 });
     if (r.status !== 0) {
       const tail = ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-4).join(" | ");

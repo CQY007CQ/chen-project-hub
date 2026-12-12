@@ -60,7 +60,7 @@ chen-project-hub/
 
 ## 仓库体检
 
-`node scripts/check-repo.mjs` 遍历 `projects/` 下全部项目，检查分类目录、命名正则、`project.json` 的七个字段与 `category` 一致性、`updated` 是否为 `YYYY-MM-DD`、README 七个二级小节是否齐全、截图与相对链接的有效性、`package.json` 的 `name` 与目录名是否一致及其 test 脚本、密钥与明文密码模式、单文件体积，输出逐项统计与不合规条目。附加 `--run` 参数会执行各项目的 `npm test`，`--only <项目名>` 限定单个项目。存在不合规项时退出码为 1，可直接接入 CI。
+`node scripts/check-repo.mjs` 遍历 `projects/` 下全部项目，检查分类目录、命名正则、`project.json` 的七个字段与 `category` 一致性、`updated` 是否为 `YYYY-MM-DD`、README 七个二级小节是否齐全、截图与相对链接的有效性、`package.json` 的 `name` 与目录名是否一致及其 test 脚本、密钥与明文密码模式、单文件体积，输出逐项统计与不合规条目。附加 `--run` 参数会执行各项目的 `npm test`；`miniprogram` 分类例外，只校验 `app.js` 的语法、`app.json` 与 `project.config.json` 的 JSON 合法性以及 `allcheck.sh` 的 shell 语法，因为小程序的全量回归依赖真实第三方 Key，并会比对被脱敏替换过的文档。`--only <项目名>` 限定单个项目。存在不合规项时退出码为 1，可直接接入 CI。
 
 根索引、七份分类索引与导航页是否与元数据同步也在检查范围内：脚本先备份、运行一次生成逻辑比对、再还原，过期即判不通过。
 
