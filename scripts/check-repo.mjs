@@ -26,19 +26,35 @@ const REQUIRED_META = ["name", "category", "summary", "result", "entry", "test",
 
 const SECRET_RULES = [
   { re: /sk-[A-Za-z0-9]{16,}/, name: "疑似 OpenAI 风格密钥" },
+  { re: /sk-ant-[A-Za-z0-9_-]{20,}/, name: "疑似 Anthropic 密钥" },
   { re: /AIza[0-9A-Za-z_-]{20,}/, name: "疑似 Google API Key" },
   { re: /cloud1-[a-z0-9]{8,}/, name: "疑似腾讯云环境 ID" },
   { re: /wbpk_[A-Za-z0-9_]{8,}/, name: "WorkBuddy 云端发布键" },
   { re: /wbapp_[A-Za-z0-9]{6,}/, name: "WorkBuddy 应用 ID" },
   { re: /AKID[0-9A-Za-z]{13,}/, name: "疑似腾讯云 SecretId" },
+  { re: /AKIA[0-9A-Z]{16}/, name: "疑似 AWS Access Key" },
+  { re: /gh[pousr]_[A-Za-z0-9]{20,}/, name: "GitHub Access Token" },
+  { re: /github_pat_[A-Za-z0-9_]{20,}/, name: "GitHub Fine-grained Token" },
+  { re: /xox[baprs]-[A-Za-z0-9-]{10,}/, name: "疑似 Slack Token" },
+  { re: /sk_live_[0-9A-Za-z]{16,}/, name: "疑似 Stripe 密钥" },
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, name: "私钥文件内容" },
 ];
+
+/** 校验 YYYY-MM-DD 是否为真实存在的日期，拦住 2026-02-30 这类格式合法但无效的值。 */
+function validDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) return false;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
 
 const args = process.argv.slice(2);
 const onlyIdx = args.indexOf("--only");
 const only = onlyIdx >= 0 ? args[onlyIdx + 1] : null;
 
-const rel = (p) => path.relative(ROOT, p);
 const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
 
 function checkProject(cat, name, allNames) {
@@ -73,8 +89,8 @@ function checkProject(cat, name, allNames) {
       }
       if (meta.category !== cat) issues.push(`project.json 的 category 是 ${meta.category}，与目录 ${cat} 不一致`);
       if (meta.name !== name) issues.push(`project.json 的 name 是 ${meta.name}，与目录名不一致`);
-      if (meta.updated && !/^\d{4}-\d{2}-\d{2}$/.test(String(meta.updated))) {
-        issues.push("project.json 的 updated 应写成 YYYY-MM-DD：" + meta.updated);
+      if (meta.updated && !validDate(meta.updated)) {
+        issues.push("project.json 的 updated 应是真实日期，格式 YYYY-MM-DD：" + meta.updated);
       }
       if (meta.repo) {
         const m = String(meta.repo).match(/^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/);
@@ -128,7 +144,13 @@ for (const cat of CATEGORIES) {
 
 const allNames = entries.filter((e) => e.name).map((e) => e.name);
 let selected = entries;
-if (only) selected = entries.filter((e) => e.name === only);
+if (only) {
+  selected = entries.filter((e) => e.name === only);
+  if (selected.length === 0) {
+    console.error("找不到项目目录：" + only);
+    process.exit(1);
+  }
+}
 
 let failed = 0;
 let warned = 0;
@@ -149,28 +171,18 @@ for (const e of selected) {
   for (const w of r.warns) console.log("    · " + w);
 }
 
-// 索引新鲜度：备份 → 跑生成 → 比对 → 还原，检查本身不改工作区
+// 索引新鲜度：生成器 --check 只读比对，不写任何工作区文件
 if (!only) {
-  const readmes = [
-    path.join(ROOT, "README.md"),
-    ...CATEGORIES.map((c) => path.join(PROJECTS, c, "README.md")),
-    path.join(ROOT, "index.html"),
-  ];
-  const snapshot = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
-  const before = readmes.map(snapshot);
-  const gen = spawnSync("bash", ["scripts/gen-index.sh"], { cwd: ROOT, encoding: "utf8" });
-  const after = readmes.map(snapshot);
-  const stale = [];
-  readmes.forEach((p, i) => {
-    if (before[i] !== after[i]) stale.push(p);
+  const gen = spawnSync("bash", ["scripts/gen-index.sh", "--check"], {
+    cwd: ROOT, encoding: "utf8", timeout: 30000,
   });
-  if (stale.length) {
+  if (gen.error || gen.status !== 0) {
     failed++;
-    console.log("\n✗ 索引区块与 project.json 不一致，需要重新生成并提交：" + stale.map(rel).join("、"));
-    if (gen.stderr && gen.stderr.trim()) console.log("    " + gen.stderr.trim().split("\n")[0]);
-    stale.forEach((p, i) => {
-      if (before[i] !== null) fs.writeFileSync(p, before[i]);
-    });
+    console.log("\n✗ 索引区块与 project.json 不一致，或元数据有问题");
+    const detail = (gen.stderr || gen.error?.message || "").trim().split("\n")[0];
+    if (detail) console.log("    " + detail);
+  } else if (gen.stdout.trim()) {
+    console.log("\n✓ " + gen.stdout.trim());
   }
 }
 

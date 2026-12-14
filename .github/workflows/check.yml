@@ -5,9 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   index:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,11 +23,5 @@ jobs:
           node-version: 20
       - name: 脚本自测
         run: bash scripts/self-test.sh
-      - name: 目录结构检查
+      - name: 全库体检（含索引只读校验）
         run: node scripts/check-repo.mjs
-      - name: 索引幂等检查
-        run: |
-          before="$(shasum README.md index.html projects/*/README.md | shasum)"
-          bash scripts/gen-index.sh
-          after="$(shasum README.md index.html projects/*/README.md | shasum)"
-          test "$before" = "$after"

@@ -1,21 +1,51 @@
 #!/usr/bin/env bash
-# 从各项目的 project.json 生成根 README 的项目索引区块。
-# 用法：bash scripts/gen-index.sh
-# 只替换 <!-- BEGIN:PROJECT_INDEX --> 与 <!-- END:PROJECT_INDEX --> 之间的内容。
+# 从各项目的 project.json 生成根 README、分类 README 与导航页的项目区块。
+#
+# 用法：
+#   bash scripts/gen-index.sh          生成并写入文件
+#   bash scripts/gen-index.sh --check  只校验索引是否最新，不写任何文件；有差异或元数据问题退出 1
+#
+# --check 供体检脚本与 CI 使用，全程只读，不会覆盖本地未提交的改动。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CHECK=0
+[ "${1:-}" = "--check" ] && CHECK=1
 
-python3 - "$ROOT" <<'PY'
+python3 - "$ROOT" "$CHECK" <<'PY'
 import html
 import json
 import os
 import re
 import sys
 
-root = sys.argv[1]
+root, check = sys.argv[1], sys.argv[2] == "1"
 projects_dir = os.path.join(root, "projects")
 readme_path = os.path.join(root, "README.md")
+REPO_RE = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?$")
+
+
+def md_cell(value):
+    """转义 Markdown 表格单元格，避免管道符或换行破坏表格结构。"""
+    s = str(value)
+    s = s.replace("\\", "\\\\").replace("|", "\\|")
+    s = s.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>")
+    return html.escape(s)
+
+
+diffs = []
+
+
+def emit(path, old, new):
+    """写入或仅校验一个文件；返回是否发现差异。"""
+    if old == new:
+        return False
+    diffs.append(path)
+    print("  索引差异：" + os.path.relpath(path, root))
+    if not check:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+    return True
 
 ORDER = ["web-app", "miniprogram", "game", "algorithm", "course", "tool", "data"]
 TITLES = {
@@ -68,13 +98,17 @@ for cat in sorted(os.listdir(projects_dir)):
         if missing:
             problems.append(f"projects/{cat}/{name}/project.json 字段为空：{', '.join(missing)}，未进索引")
             continue
+        repo = str(meta.get("repo", "")).strip()
+        if repo and not REPO_RE.match(repo):
+            problems.append(f"projects/{cat}/{name}/project.json 的 repo 不是合法的 github.com 仓库地址，未进索引")
+            continue
         rows[cat].append(
             {
                 "name": name,
                 "summary": meta["summary"],
                 "result": meta["result"],
                 "entry": str(meta.get("entry", "")),
-                "repo": str(meta.get("repo", "")),
+                "repo": repo,
             }
         )
 
@@ -87,7 +121,7 @@ for cat in ORDER:
     lines.append("| 项目 | 说明 | 运行结果 |")
     lines.append("| --- | --- | --- |")
     lines.extend(
-        f"| [{m['name']}]({m['repo'] if m['repo'] else 'projects/' + cat + '/' + m['name'] + '/'}) | {m['summary']} | {m['result']} |"
+        f"| [{m['name']}]({m['repo'] if m['repo'] else 'projects/' + cat + '/' + m['name'] + '/'}) | {md_cell(m['summary'])} | {md_cell(m['result'])} |"
         for m in rows[cat]
     )
     lines.append("")
@@ -103,10 +137,10 @@ if not pattern.search(readme):
     sys.exit("README.md 里找不到 PROJECT_INDEX 标记区块")
 
 new_readme = pattern.sub(lambda m: m.group(1) + block + m.group(3), readme)
-open(readme_path, "w", encoding="utf-8").write(new_readme)
+emit(readme_path, readme, new_readme)
 
 count = sum(len(v) for v in rows.values())
-print(f"已写入 {count} 个项目到 README.md 的索引区块")
+print(f"索引含 {count} 个项目")
 
 # 各分类目录里的 README 也带一份自己的清单区块，内容和根索引同源。
 cat_pattern = re.compile(
@@ -127,7 +161,7 @@ for cat in ORDER:
         body = (
             "| 项目 | 说明 | 运行结果 |\n| --- | --- | --- |\n"
             + "\n".join(
-                f"| [{m['name']}]({m['repo'] if m['repo'] else m['name'] + '/'}) | {m['summary']} | {m['result']} |"
+                f"| [{m['name']}]({m['repo'] if m['repo'] else m['name'] + '/'}) | {md_cell(m['summary'])} | {md_cell(m['result'])} |"
                 for m in rows[cat]
             )
             + "\n"
@@ -135,11 +169,10 @@ for cat in ORDER:
     else:
         body = "这个分类目前还没有项目。\n"
     new_cat = cat_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_cat)
-    if new_cat != text_cat:
-        open(readme_cat, "w", encoding="utf-8").write(new_cat)
+    if emit(readme_cat, text_cat, new_cat):
         cat_written += 1
 
-print(f"已更新 {cat_written} 个分类 README 的清单区块")
+print(f"分类 README 清单区块：{cat_written} 个有更新")
 
 # GitHub Pages 导航页的卡片区块，与索引同源，避免手写漂移。
 CAT_TITLE = {
@@ -215,11 +248,7 @@ if os.path.isfile(landing_path):
     text_landing = open(landing_path, encoding="utf-8").read()
     if landing_pattern.search(text_landing):
         body = "\n".join(landing) + "\n"
-        if landing_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_landing) != text_landing:
-            open(landing_path, "w", encoding="utf-8").write(
-                landing_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_landing)
-            )
-            print("已更新导航页卡片区块")
+        emit(landing_path, text_landing, landing_pattern.sub(lambda m: m.group(1) + body + m.group(3), text_landing))
     else:
         problems.append("index.html 里找不到 LANDING_PROJECTS 标记区块")
 else:
@@ -227,4 +256,15 @@ else:
 
 for p in problems:
     print("  提醒：" + p, file=sys.stderr)
+
+if check:
+    if diffs:
+        print("索引区块不是最新：" + "、".join(os.path.relpath(p, root) for p in diffs), file=sys.stderr)
+    if problems:
+        print("元数据有问题，索引已跳过相关条目", file=sys.stderr)
+    if diffs or problems:
+        sys.exit(1)
+    print("索引校验通过（只读，未改动任何文件）")
+else:
+    print("生成完成" + ("（有提醒，见上）" if problems else ""))
 PY
